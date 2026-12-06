@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ligue Magic — L'imaginarium du Docteur Noirpeste</title>
+<link rel="icon" href="assets/logo-rond.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#11131a; --panel:#1a1e29; --panel2:#222736; --line:#2e3446;
+  --text:#ebe6da; --muted:#9aa0b2; --gold:#d6ab4f; --gold2:#f0cf86;
+  --ok:#5fbf8a; --warn:#e3a547; --bad:#e0676a; --blue:#6aa7e0;
+  --w:#f4ecd2; --u:#4a90d9; --b:#7d6b8a; --r:#d9573f; --g:#3e9b5b;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+body{background:radial-gradient(1200px 500px at 50% -200px,#2a2338 0%,transparent 70%),var(--bg);min-height:100vh}
+h1,h2,h3{font-family:Cinzel,serif;letter-spacing:.02em;margin:0}
+h2{font-size:1.25rem;color:var(--gold2);margin-bottom:.8rem}
+h3{font-size:1rem;color:var(--gold2);margin-bottom:.6rem}
+a{color:var(--gold2)}
+header{border-bottom:1px solid var(--line);background:rgba(17,19,26,.85);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{display:flex;align-items:center;gap:14px;padding:14px 0 8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:240px}
+.brand h1{font-size:1.35rem;color:var(--gold)}
+.brand small{display:block;color:var(--muted);font-family:Inter;font-size:.8rem;letter-spacing:0}
+.pips{display:flex;gap:4px}
+.pip{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.me{font-size:.85rem;color:var(--muted);text-align:right}
+.me b{color:var(--text)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+nav a{padding:9px 14px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+nav a.on{color:var(--gold2);border-color:var(--gold)}
+nav a:hover{color:var(--text)}
+main{padding:22px 0 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.banner{padding:12px 16px;border-radius:10px;margin-bottom:18px;border:1px solid var(--line);background:var(--panel2)}
+.banner.ok{border-color:rgba(95,191,138,.5);background:rgba(95,191,138,.08)}
+.banner.warn{border-color:rgba(227,165,71,.5);background:rgba(227,165,71,.08)}
+.banner.bad{border-color:rgba(224,103,106,.5);background:rgba(224,103,106,.08)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:center}
+tr.mine td{background:rgba(214,171,79,.07)}
+.rank{font-family:Cinzel;color:var(--gold);font-weight:700}
+.pts{font-weight:700;color:var(--gold2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:600;border:1px solid var(--line);color:var(--muted);vertical-align:middle}
+.badge.ok{color:var(--ok);border-color:rgba(95,191,138,.5)}
+.badge.warn{color:var(--warn);border-color:rgba(227,165,71,.5)}
+.badge.bad{color:var(--bad);border-color:rgba(224,103,106,.5)}
+.badge.gold{color:var(--gold2);border-color:rgba(214,171,79,.6)}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+input,select,textarea,button{font:inherit;color:var(--text)}
+input,select,textarea{background:#12151e;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(214,171,79,.45);border-color:var(--gold)}
+textarea{min-height:420px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;line-height:1.45;resize:vertical}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-weight:500}
+.field{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>.field{flex:1;min-width:140px}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--gold)}
+button.primary{background:linear-gradient(180deg,#e2b85c,#b98d34);color:#1b1407;border-color:#b98d34}
+button.primary:hover{filter:brightness(1.07)}
+button.danger{color:var(--bad)}
+button.danger.arm{background:var(--bad);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{padding:4px 10px;font-size:.82rem}
+.match{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.match:last-child{border-bottom:0}
+.match .when{width:170px;color:var(--muted);font-size:.85rem}
+.match .vs{flex:1;min-width:220px}
+.match .score{font-family:Cinzel;font-weight:700;color:var(--gold2);min-width:54px;text-align:center}
+.month{font-family:Cinzel;color:var(--muted);font-size:.85rem;margin:14px 0 2px;text-transform:capitalize}
+.win{color:var(--ok);font-weight:600}
+details.deck{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.deck>summary{padding:12px 16px;cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;list-style:none}
+details.deck>summary::-webkit-details-marker{display:none}
+details.deck>summary .nm{font-weight:600;flex:1}
+details.deck .body{padding:0 16px 14px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media(max-width:700px){details.deck .body{grid-template-columns:1fr}}
+.cards{columns:2;column-gap:20px;font-size:.88rem}
+.cards.one{columns:1}
+.cards div{break-inside:avoid;padding:1px 0}
+.cards .q{display:inline-block;width:22px;color:var(--gold2);font-weight:600}
+.counts{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.count{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:110px}
+.count b{font-size:1.25rem;display:block;font-family:Cinzel}
+ul.issues{margin:6px 0;padding-left:18px}
+ul.issues li{margin:2px 0}
+.diff{font-size:.85rem}
+.diff .add{color:var(--ok)} .diff .rem{color:var(--bad)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0b0d12;border:1px solid var(--gold);padding:10px 16px;border-radius:10px;display:none;z-index:20;max-width:90vw}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--text)}
+.chk input{width:auto}
+.ref-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ref-row:last-child{border-bottom:0}
+.ref-row .nm{flex:1;min-width:140px;font-weight:600}
+.scoresel{display:flex;gap:6px;align-items:center}
+.scoresel select{width:58px;padding:5px}
+.hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+code{background:#0e1017;padding:1px 5px;border-radius:4px;font-size:.85em}
+.subnav{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.subnav a{padding:7px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);font-size:.88rem;font-weight:500}
+.subnav a.on{color:#1b1407;background:var(--gold);border-color:var(--gold)}
+.editbox{border:1px solid var(--gold);border-radius:10px;padding:14px;margin:10px 0;background:rgba(214,171,79,.05)}
+.danger-zone{border-color:rgba(224,103,106,.4)}
+.champsel{display:flex;align-items:center;gap:8px;margin-top:4px}
+.champsel select{width:auto;max-width:320px;padding:4px 8px;font-size:.85rem;background:#12151e}
+.fmt{display:inline-block;padding:1px 8px;border-radius:6px;font-size:.72rem;font-weight:700;letter-spacing:.03em;border:1px solid}
+.fmt-standard{color:#7fc4f0;border-color:#3d6f91}.fmt-pioneer{color:#f0a37f;border-color:#91553d}
+.fmt-modern{color:#c29ff0;border-color:#6a4d91}.fmt-commander3{color:#8fe0a8;border-color:#3d9157}
+.cards .flag{font-size:.72rem;font-weight:700;margin-left:6px;padding:0 5px;border-radius:4px}
+.flag.b{color:#fff;background:var(--bad)}.flag.n{color:var(--bad);border:1px solid var(--bad)}
+.flag.u{color:var(--warn);border:1px solid var(--warn)}.flag.gc{color:#1b1407;background:var(--gold)}
+.flag.ci{color:var(--bad);border:1px dashed var(--bad)}
+ul.warns{margin:6px 0;padding-left:18px;color:var(--warn)}
+.champ-card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--panel2)}
+.champ-card.cur{border-color:var(--gold)}
+
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:8px;vertical-align:middle}
+.langsw button{border:0;border-radius:0;padding:2px 9px;font-size:.72rem;background:transparent;color:var(--muted)}
+.langsw button.on{background:var(--gold);color:#1b1407}
+.cardlink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;font-weight:inherit}
+.cardlink:hover{color:var(--gold2);text-decoration:underline}
+.search-wrap{position:relative}
+.sres{margin-top:8px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.sres:empty{display:none}
+.sr{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sr:last-child{border-bottom:0}
+.sr:hover{background:rgba(214,171,79,.05)}
+.sr .nm{flex:1;min-width:180px}
+.sr img{flex:0 0 auto;background:var(--panel2)}
+.sr .nm small{display:block;color:var(--muted);font-size:.75rem}
+.sr .indeck{font-size:.75rem;color:var(--gold2);font-weight:600}
+.ms{display:inline-flex;align-items:center;justify-content:center;width:1.15em;height:1.15em;border-radius:50%;font-size:.72em;font-weight:700;color:#111;margin:0 1px;vertical-align:-.15em;box-shadow:inset 0 -1px 0 rgba(0,0,0,.3)}
+.ms-W{background:#f8f3d8}.ms-U{background:#a9d4f5}.ms-B{background:#b7aeb0}.ms-R{background:#f6a98c}.ms-G{background:#9fd3ad}
+.ms-N{background:#cfcac5}.ms-C{background:#d6d2cf}.ms-S{background:#e6f0f7}.ms-T{background:#cfcac5}
+#cardModal{position:fixed;inset:0;background:rgba(5,6,10,.72);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#cardModal.open{display:flex}
+.cm-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:720px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:300px 1fr;gap:20px;position:relative}
+@media(max-width:680px){.cm-box{grid-template-columns:1fr}}
+.cm-close{position:absolute;top:8px;right:10px;background:none;border:0;font-size:1.3rem;color:var(--muted)}
+.mtg{border-radius:14px;padding:10px;background:var(--frame,#8b8f96);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#161616;font-size:.86rem}
+.mtg .bar{background:rgba(255,255,255,.82);border-radius:8px;padding:5px 8px;display:flex;align-items:center;gap:6px;font-weight:700}
+.mtg .bar .t{flex:1;line-height:1.2}
+.mtg .art{height:120px;margin:6px 2px;border-radius:6px;background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(0,0,0,.25)),var(--frame,#8b8f96);display:flex;align-items:flex-end;justify-content:flex-end;padding:6px;font-size:.7rem;color:rgba(255,255,255,.85)}
+.mtg .typ{font-weight:600;font-size:.8rem}
+.mtg .txt{background:rgba(255,255,255,.9);border-radius:6px;margin:6px 2px 0;padding:8px 10px;min-height:110px;white-space:pre-wrap;line-height:1.4}
+.mtg .pt{margin:-14px 6px 0 auto;width:max-content;background:rgba(255,255,255,.95);border:2px solid rgba(0,0,0,.25);border-radius:8px;padding:1px 10px;font-weight:800;position:relative}
+.leg{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.85rem;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="pips"><span class="pip" style="background:var(--w)"></span><span class="pip" style="background:var(--u)"></span><span class="pip" style="background:var(--b)"></span><span class="pip" style="background:var(--r)"></span><span class="pip" style="background:var(--g)"></span></div>
+        <div><h1 id="lname">Magic Confrérie Championship</h1><div class="champsel" id="champsel"></div></div>
+      </div>
+      <div class="me" id="me"></div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main class="wrap"><div id="view"><div class="empty">Chargement de la ligue…</div></div></main>
+<div id="toast"></div>
+<div id="cardModal" role="dialog" aria-modal="true"><div class="cm-box" id="cmBox"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ================= Utilitaires ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEFAULT_ALLOW = { win: 3, draw: 5, loss: 10 };
+const keyOf = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim();
+const total = arr => (arr || []).reduce((s, c) => s + (c.q || 0), 0);
+const nowIso = () => new Date().toISOString();
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 3800); }
+function fmtDate(s, withTime = true) {
+  if (!s) return '—'; const d = new Date(s); if (isNaN(d)) return esc(s);
+  const o = { weekday: 'short', day: 'numeric', month: 'long' };
+  if (withTime) { o.hour = '2-digit'; o.minute = '2-digit'; }
+  return d.toLocaleString('fr-FR', o);
+}
+const monthKey = s => { const d = new Date(s); return isNaN(d) ? '?' : d.toLocaleString('fr-FR', { month: 'long', year: 'numeric' }); };
+const toLocalInput = s => { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+/* ================= Formats ================= */
+const FORMATS = {
+  standard:   { label: 'Standard',              idx: 0, kind: 'constructed' },
+  pioneer:    { label: 'Pioneer',               idx: 1, kind: 'constructed' },
+  modern:     { label: 'Modern',                idx: 2, kind: 'constructed' },
+  commander3: { label: 'Commander · Bracket 3', idx: 3, kind: 'commander', maxGC: 3 }
+};
+const fmtBadge = f => `<span class="fmt fmt-${esc(f)}">${esc(FORMATS[f]?.label || f)}</span>`;
+const BRACKET3_NOTES = [
+  'Pas de destruction massive de terrains (mass land denial).',
+  'Pas d\'enchaînement de tours supplémentaires (extra turns en boucle).',
+  'Pas de combo infinie à deux cartes en début de partie (on attend au moins ~6 tours).'
+];
+
+/* ================= Base de cartes (cards.json, générée depuis Scryfall) ================= */
+/* Ligne : [nom anglais, légalités "SPMC" (l légal, b banni, n non légal, r restreint), identité couleur, drapeaux, nom français]
+   Drapeaux : 1 Game Changer · 2 peut être commandant · 4 nombre illimité · 8 partenaire/fond · 16 terrain de base */
+const CARDS = { ready: false, failed: false, updated: null, count: 0, map: new Map() };
+const BASIC_NAMES = new Set(['plains','island','swamp','mountain','forest','wastes','snow-covered plains','snow-covered island','snow-covered swamp','snow-covered mountain','snow-covered forest','snow-covered wastes']);
+async function loadCards() {
+  try {
+    const r = await fetch('mtg/cards.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    for (const row of j.cards) {
+      const info = { n: row[0], leg: row[1], ci: row[2] || '', f: row[3] || 0, fr: row[4] || null };
+      CARDS.map.set(keyOf(info.n), info);
+      if (info.n.includes(' // ')) { const front = keyOf(info.n.split(' // ')[0]); if (!CARDS.map.has(front)) CARDS.map.set(front, info); }
+      if (info.fr) {
+        const k = keyOf(info.fr); if (!CARDS.map.has(k)) CARDS.map.set(k, info);
+        if (info.fr.includes(' // ')) { const front = keyOf(info.fr.split(' // ')[0]); if (!CARDS.map.has(front)) CARDS.map.set(front, info); }
+      }
+    }
+    CARDS.updated = j.updated; CARDS.count = j.cards.length; CARDS.ready = true;
+  } catch (e) { CARDS.failed = true; }
+  scheduleRender(true);
+}
+const cardInfo = n => CARDS.map.get(keyOf(n)) || CARDS.map.get(keyOf(String(n).replace(/^A-/, ''))) || null;
+const isBasic = n => { const i = cardInfo(n); return i ? !!(i.f & 16) : BASIC_NAMES.has(keyOf(n)); };
+const anyNumber = n => !!(cardInfo(n)?.f & 4);
+/* Langue d'affichage des noms de cartes (les listes sont stockées en anglais). */
+let LANG = lsGet('mcc-lang') || 'fr';
+const dn = n => { const i = cardInfo(n); return LANG === 'fr' && i?.fr ? i.fr : (i ? i.n : n); };
+/* Fiches des cartes (coût, type, texte EN/FR), chargées à la première utilisation. */
+const DETAILS = { map: null, p: null };
+function loadDetails() {
+  if (!DETAILS.p) DETAILS.p = fetch('mtg/details.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => { DETAILS.map = j.cards; return DETAILS.map; }).catch(() => { DETAILS.p = null; return null; });
+  return DETAILS.p;
+}
+const det = n => DETAILS.map?.[cardInfo(n)?.n || n] || null;
+function manaHtml(str) {
+  return esc(str || '').replace(/\{([^}]+)\}/g, (m, sym) => {
+    const s = sym.toUpperCase();
+    if (/^[WUBRG]$/.test(s)) return `<span class="ms ms-${s}">${s}</span>`;
+    if (s === 'T') return '<span class="ms ms-T">⟳</span>';
+    if (s === 'C') return '<span class="ms ms-C">◇</span>';
+    if (s === 'S') return '<span class="ms ms-S">❄</span>';
+    if (s.includes('/')) { const [a, b] = s.split('/'); const col = x => ({ W: '#f8f3d8', U: '#a9d4f5', B: '#b7aeb0', R: '#f6a98c', G: '#9fd3ad', P: '#e7a0a0' }[x] || '#cfcac5');
+      return `<span class="ms" style="background:linear-gradient(135deg,${col(a)} 50%,${col(b)} 50%);font-size:.55em">${esc(a)}/${esc(b)}</span>`; }
+    return `<span class="ms ms-N">${esc(s)}</span>`;
+  });
+}
+const FRAME = { W: '#e9dfb8', U: '#5d8fc4', B: '#6b6268', R: '#c9634a', G: '#5c9467' };
+function frameColor(colors) { if (!colors) return '#9a9ea6'; if (colors.length > 1) return '#c9a94d'; return FRAME[colors] || '#9a9ea6'; }
+const LEG_TXT = { l: ['Légale', 'ok'], b: ['Bannie', 'bad'], n: ['Non légale', 'bad'], r: ['Restreinte', 'warn'] };
+function scryfallUrl(n) { const i = cardInfo(n); const name = i?.n || n; return 'https://scryfall.com/search?q=' + encodeURIComponent(`!"${name}"` + (LANG === 'fr' && i?.fr ? ' lang:fr' : '')); }
+let modalLangText = null;
+const imgUrl = (id, size = 'normal') => `https://cards.scryfall.io/${size}/front/${id[0]}/${id[1]}/${id}.jpg`;
+/* Image de la carte : version française si elle existe et que l'affichage est en français. */
+function cardImg(d, fr, size) { const id = (fr && d?.[9]) || d?.[8]; return id ? imgUrl(id, size) : null; }
+async function openCard(name) {
+  const box = $('#cmBox'); $('#cardModal').classList.add('open');
+  box.innerHTML = '<div class="empty" style="grid-column:1/-1">Chargement de la fiche…</div>';
+  await loadDetails(); renderCard(name);
+}
+function renderCard(name) {
+  const box = $('#cmBox'); const i = cardInfo(name); const d = det(name);
+  if (!i) { box.innerHTML = `<button class="cm-close" data-act="close-card" aria-label="Fermer">✕</button><div class="empty" style="grid-column:1/-1">Carte introuvable dans la base : ${esc(name)}</div>`; return; }
+  const useFr = (modalLangText ?? LANG) === 'fr' && d && (d[6] || d[7]);
+  const title = LANG === 'fr' && i.fr ? i.fr : i.n, sub = title === i.n ? (i.fr || '') : i.n;
+  const pt = d?.[3] ? d[3].replace(/^L/, 'Loyauté ').replace(/^D/, 'Défense ') : '';
+  const card = d ? `<div class="mtg" style="--frame:${frameColor(d[4])}">
+      <div class="bar"><span class="t">${esc(title)}</span><span>${manaHtml(d[0])}</span></div>
+      <div class="art">${esc(sub)}</div>
+      <div class="bar typ">${esc(useFr && d[6] ? d[6] : d[1])}</div>
+      <div class="txt">${manaHtml(useFr && d[7] ? d[7] : d[2]) || '<span class="muted">—</span>'}</div>
+      ${pt ? `<div class="pt">${esc(pt)}</div>` : ''}</div>`
+    : `<div class="mtg"><div class="bar"><span class="t">${esc(title)}</span></div><div class="txt">Fiche détaillée indisponible.</div></div>`;
+  const c = curChamp();
+  const fmts = Object.entries(FORMATS).map(([k, F]) => { const [t, cls] = LEG_TXT[i.leg[F.idx]] || ['?', '']; const cur = c && c.format === k;
+    return `<span>${cur ? '<b>' : ''}${esc(F.label)}${cur ? '</b>' : ''}</span><span class="badge ${cls}">${t}</span>`; }).join('');
+  const img = cardImg(d, LANG === 'fr', 'normal');
+  const visual = img ? `<img src="${esc(img)}" alt="${esc(title)}" style="width:100%;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,0,0,.45)" onerror="this.replaceWith(document.getElementById('cmFallback').content.cloneNode(true))"><template id="cmFallback">${card}</template>` : card;
+  box.innerHTML = `<button class="cm-close" data-act="close-card" aria-label="Fermer">✕</button><div>${visual}</div>
+    <div><h2 style="margin-right:24px">${esc(title)}</h2>${sub ? `<p class="muted" style="margin-top:-8px">${esc(sub)}</p>` : ''}
+      ${i.f & 1 ? '<p><span class="badge gold">Game Changer</span> <span class="muted small">3 maximum en Bracket 3</span></p>' : ''}
+      <h3>Légalité</h3><div class="leg">${fmts}</div>
+      ${d && (d[6] || d[7]) ? `<div class="row" style="margin-bottom:10px"><button class="sm" data-act="card-lang" data-name="${esc(i.n)}">${useFr ? 'Texte en anglais' : 'Texte en français'}</button></div>` : ''}
+      <p><a href="${esc(scryfallUrl(i.n))}" target="_blank" rel="noopener">Voir la carte sur Scryfall ↗</a></p>
+      <p class="hint">Images et données : Scryfall.</p>
+      ${d && img ? `<details class="small"><summary class="muted" style="cursor:pointer">Texte de la carte</summary><p style="white-space:pre-wrap">${esc(d[useFr && d[6] ? 6 : 1])}</p><p style="white-space:pre-wrap">${manaHtml(useFr && d[7] ? d[7] : d[2])}</p></details>` : ''}</div>`;
+}
+function closeCard() { $('#cardModal').classList.remove('open'); modalLangText = null; }
+const cardLink = n => `<button type="button" class="cardlink" data-act="card" data-name="${esc(n)}">${esc(dn(n))}</button>`;
+
+/* Recherche de cartes (noms anglais et français, sans accents). */
+function searchCards(q, format, limit = 15) {
+  const k = keyOf(q); if (k.length < 2 || !CARDS.ready) return [];
+  const F = FORMATS[format]; const seen = new Set(); const out = [];
+  for (const [key, info] of CARDS.map) {
+    if (seen.has(info.n) || !key.includes(k)) continue;
+    seen.add(info.n);
+    const kEn = keyOf(info.n), kFr = info.fr ? keyOf(info.fr) : '';
+    const [kMain, kOther] = LANG === 'fr' && kFr ? [kFr, kEn] : [kEn, kFr];
+    const score = (kEn === k || kFr === k ? 0 : kMain.startsWith(k) ? 1 : kOther.startsWith(k) ? 2 : 3) + (info.leg[F?.idx ?? 0] === 'l' ? 0 : 4);
+    out.push({ info, score });
+  }
+  return out.sort((a, b) => a.score - b.score || a.info.n.length - b.info.n.length).slice(0, limit).map(x => x.info);
+}
+function searchResultsHtml(q, c, deck) {
+  if (!CARDS.ready) return '';
+  const res = searchCards(q, c.format); if (keyOf(q).length < 2) return '';
+  if (!res.length) return `<div class="sr muted small">Aucune carte trouvée pour « ${esc(q)} ».</div>`;
+  const F = FORMATS[c.format]; const isCmd = F.kind === 'commander';
+  const qty = (zone, n) => (deck[zone] || []).find(x => keyOf(x.n) === keyOf(n))?.q || 0;
+  return res.map(i => {
+    const d = det(i.n); const [lt, lc] = LEG_TXT[i.leg[F.idx]] || ['?', ''];
+    const inM = qty('main', i.n), inS = qty('side', i.n), inC = qty('cmd', i.n);
+    const where = [inC ? 'commandant' : '', inM ? `×${inM} deck` : '', inS ? `×${inS} réserve` : ''].filter(Boolean).join(' · ');
+    const t = LANG === 'fr' && i.fr ? i.fr : i.n, st = t === i.n ? (i.fr || '') : i.n;
+    const N = esc(i.n);
+    const th = cardImg(d, LANG === 'fr', 'small');
+    return `<div class="sr">${th ? `<img src="${esc(th)}" alt="" loading="lazy" width="42" height="58" style="border-radius:4px;cursor:pointer" data-act="card" data-name="${N}">` : ''}<div class="nm"><button type="button" class="cardlink" data-act="card" data-name="${N}">${esc(t)}</button> ${d ? manaHtml(d[0]) : ''}
+      <small>${esc(st)}${d ? ' · ' + esc(LANG === 'fr' && d[6] ? d[6] : d[1]) : ''}</small></div>
+      ${i.f & 1 && isCmd ? '<span class="badge gold">GC</span>' : ''}<span class="badge ${lc}">${lt}</span>
+      ${where ? `<span class="indeck">${esc(where)}</span>` : ''}
+      ${isCmd && (i.f & 2) ? `<button class="sm" data-act="add-card" data-zone="cmd" data-name="${N}">Commandant</button>` : ''}
+      <button class="sm primary" data-act="add-card" data-zone="main" data-name="${N}">+1 deck</button>
+      ${isCmd ? '' : `<button class="sm" data-act="add-card" data-zone="side" data-name="${N}">+1 réserve</button>`}
+      ${inM || inS || inC ? `<button class="sm" data-act="rem-card" data-name="${N}" title="Retirer un exemplaire">−1</button>` : ''}</div>`;
+  }).join('');
+}
+
+/* ================= Deck : parsing, contrôles, différences ================= */
+const ZONES = ['cmd', 'main', 'side'];
+const ZONE_LABEL = { cmd: 'commandant', main: 'deck', side: 'réserve' };
+function parseDeck(text) {
+  const z = { cmd: new Map(), main: new Map(), side: new Map() }; let cur = 'main'; const bad = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    let l = raw.trim();
+    if (!l || l.startsWith('//') || l.startsWith('#')) continue;
+    if (/^(about|à propos)\s*:?$/i.test(l)) { cur = 'skip'; continue; }
+    if (/^(commander|commandant|commanders|commandants)\s*:?$/i.test(l)) { cur = 'cmd'; continue; }
+    if (/^(sideboard|side|réserve|reserve|companion|compagnon)\s*:?$/i.test(l)) { cur = 'side'; continue; }
+    if (/^(deck|main|maindeck|deck principal)\s*:?$/i.test(l)) { cur = 'main'; continue; }
+    if (cur === 'skip') continue;
+    let zone = cur;
+    if (/^sb:\s*/i.test(l)) { zone = 'side'; l = l.replace(/^sb:\s*/i, ''); }
+    const m = l.match(/^(\d{1,3})\s*x?\s+(.+)$/i);
+    let q = 1, n = l;
+    if (m) { q = +m[1]; n = m[2]; }
+    n = n.replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?\s*$/, '').replace(/\s+\*F\*$/i, '').replace(/\s+/g, ' ').trim();
+    if (!n || q < 1) { bad.push(raw.trim()); continue; }
+    const info = cardInfo(n); if (info) n = info.n;
+    const k = keyOf(n); const e = z[zone].get(k);
+    if (e) e.q += q; else z[zone].set(k, { n, q });
+  }
+  const arr = mp => [...mp.values()].sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+  return { deck: { cmd: arr(z.cmd), main: arr(z.main), side: arr(z.side) }, bad };
+}
+function deckToText(d) {
+  if (!d) return '';
+  const L = c => `${c.q} ${dn(c.n)}`; const parts = [];
+  if ((d.cmd || []).length) parts.push('Commander\n' + d.cmd.map(L).join('\n'));
+  if ((d.main || []).length) parts.push(((d.cmd || []).length ? 'Deck\n' : '') + d.main.map(L).join('\n'));
+  if ((d.side || []).length) parts.push('Sideboard\n' + d.side.map(L).join('\n'));
+  return parts.join('\n\n');
+}
+const emptyDeck = () => ({ cmd: [], main: [], side: [] });
+/* Contrôle complet d'une liste selon le format. issues : nom -> {type, label} pour l'affichage carte par carte. */
+function checkDeck(d, format) {
+  const F = FORMATS[format] || FORMATS.standard; const errors = [], warns = [], issues = new Map();
+  const cmd = total(d?.cmd), main = total(d?.main), side = total(d?.side);
+  const all = [...(d?.cmd || []), ...(d?.main || []), ...(d?.side || [])];
+  const mark = (n, type, label) => { if (!issues.has(keyOf(n))) issues.set(keyOf(n), { type, label }); };
+  const unknown = [];
+  // Légalité carte par carte
+  if (CARDS.ready) {
+    for (const c of all) {
+      const i = cardInfo(c.n);
+      if (!i) { unknown.push(c.n); mark(c.n, 'u', '?'); continue; }
+      const L = i.leg[F.idx];
+      if (L === 'b') { errors.push(`${dn(c.n)} est bannie en ${F.label}.`); mark(c.n, 'b', 'BANNIE'); }
+      else if (L === 'n') { errors.push(`${dn(c.n)} n'est pas légale en ${F.label}.`); mark(c.n, 'n', 'NON LÉGALE'); }
+      else if (L === 'r' && c.q > 1) { errors.push(`${dn(c.n)} est restreinte : 1 exemplaire maximum.`); }
+    }
+    if (unknown.length) warns.push(`Carte(s) introuvable(s) dans la base (vérifiez l'orthographe, en anglais ou en français) : ${unknown.join(', ')}.`);
+  }
+  // Exemplaires
+  const copies = new Map();
+  for (const c of all) { if (isBasic(c.n) || anyNumber(c.n)) continue; const k = keyOf(c.n); const e = copies.get(k) || { n: c.n, q: 0 }; e.q += c.q; copies.set(k, e); }
+  if (F.kind === 'constructed') {
+    if (main !== 60) errors.push(`Le deck principal doit contenir exactement 60 cartes (actuellement ${main}).`);
+    if (side > 15) errors.push(`La réserve ne peut pas dépasser 15 cartes (actuellement ${side}).`);
+    if (cmd) errors.push('Pas de section « Commander » dans ce format : déplacez ces cartes dans le deck.');
+    for (const e of copies.values()) if (e.q > 4) errors.push(`${dn(e.n)} : ${e.q} exemplaires (maximum 4, deck + réserve).`);
+  } else {
+    if (!cmd) errors.push('Indiquez votre commandant sous une ligne « Commander ».');
+    if (cmd > 2) errors.push(`Trop de commandants (${cmd}) : 1, ou 2 avec Partenaire.`);
+    if (cmd + main !== 100) errors.push(`Le deck doit contenir exactement 100 cartes commandant compris (actuellement ${cmd + main}).`);
+    if (side) errors.push('Pas de réserve en Commander : retirez la section « Sideboard ».');
+    for (const e of copies.values()) if (e.q > 1) errors.push(`${dn(e.n)} : ${e.q} exemplaires (Commander = 1 exemplaire par carte, hors terrains de base).`);
+    if (CARDS.ready && cmd) {
+      const cinfo = (d.cmd || []).map(c => cardInfo(c.n));
+      (d.cmd || []).forEach((c, i) => { if (cinfo[i] && !(cinfo[i].f & 2)) errors.push(`${dn(c.n)} ne peut pas être commandant (créature légendaire requise).`); });
+      if (cmd === 2 && !cinfo.every(i => i && (i.f & 8))) warns.push('Deux commandants : vérifiez qu\'ils peuvent être associés (Partenaire, Contexte, etc.).');
+      const ident = new Set(cinfo.flatMap(i => (i?.ci || '').split('')).filter(Boolean));
+      if (cinfo.every(Boolean)) for (const c of [...(d.main || [])]) {
+        const i = cardInfo(c.n); if (!i) continue;
+        const out = i.ci.split('').filter(x => x && !ident.has(x));
+        if (out.length) { errors.push(`${dn(c.n)} sort de l'identité couleur du commandant (${out.join('')}).`); mark(c.n, 'ci', 'HORS IDENTITÉ'); }
+      }
+    }
+    if (CARDS.ready) {
+      const gcs = all.filter(c => cardInfo(c.n)?.f & 1).map(c => c.n);
+      gcs.forEach(n => mark(n, 'gc', 'GAME CHANGER'));
+      if (gcs.length > F.maxGC) errors.push(`${gcs.length} Game Changers (maximum ${F.maxGC} en Bracket 3) : ${gcs.join(', ')}.`);
+    }
+  }
+  const gcCount = F.kind === 'commander' && CARDS.ready ? all.filter(c => cardInfo(c.n)?.f & 1).length : null;
+  return { ok: errors.length === 0, errors, warns, issues, cmd, main, side, gcCount, F };
+}
+function deckHash(d) {
+  const z = a => (a || []).map(c => [keyOf(c.n), c.q]).sort((x, y) => x[0] < y[0] ? -1 : 1);
+  return JSON.stringify([z(d?.cmd), z(d?.main), z(d?.side)]);
+}
+/* Cartes changées = pour chaque zone, max(ajoutées, retirées). */
+function diffDeck(base, cur) {
+  const out = { added: [], removed: [], count: 0 };
+  for (const zone of ZONES) {
+    const a = new Map((base?.[zone] || []).map(c => [keyOf(c.n), c]));
+    const b = new Map((cur?.[zone] || []).map(c => [keyOf(c.n), c]));
+    let add = 0, rem = 0;
+    for (const k of new Set([...a.keys(), ...b.keys()])) {
+      const d = (b.get(k)?.q || 0) - (a.get(k)?.q || 0); const n = (b.get(k) || a.get(k)).n;
+      if (d > 0) { out.added.push({ zone, n, q: d }); add += d; }
+      if (d < 0) { out.removed.push({ zone, n, q: -d }); rem -= d; }
+    }
+    out.count += Math.max(add, rem);
+  }
+  return out;
+}
+
+/* ================= État ================= */
+const S = {
+  db: null, user: null, uid: null, isOwner: false, noDb: false, slow: false, err: null,
+  config: {}, champs: {}, players: {}, matches: [], grants: {}, validations: {}, loaded: {},
+  cid: lsGet('mcc-cid'), draft: null, draftCid: null, preview: null, editMatch: null, openPlayer: null, editChamp: null,
+  authChecked: false, sitePseudo: ''
+};
+const gk = (cid, pid) => `${cid}~${pid}`;
+const isRef = () => S.isOwner || !!S.players[S.uid]?.is_referee;
+const pname = pid => S.players[pid]?.name || 'Joueur supprimé';
+const champList = () => Object.entries(S.champs).map(([id, c]) => ({ id, ...c }))
+  .sort((a, b) => (a.status === 'archived') - (b.status === 'archived') || String(a.createdAt).localeCompare(String(b.createdAt)));
+function curChamp() {
+  if (S.cid && S.champs[S.cid]) return { id: S.cid, ...S.champs[S.cid] };
+  const first = champList()[0]; if (first) { S.cid = first.id; return first; }
+  return null;
+}
+const allowOf = c => ({ ...DEFAULT_ALLOW, ...(c?.allow || {}) });
+const entry = (pid, cid) => S.players[pid]?.entries?.[cid] || null;
+const deckOf = (pid, cid) => entry(pid, cid)?.deck || emptyDeck();
+const entrants = cid => Object.keys(S.players).filter(pid => entry(pid, cid)).sort((a, b) => pname(a).localeCompare(pname(b), 'fr'));
+const champMatches = cid => S.matches.filter(m => m.cid === cid);
+const beforeDeadline = c => { const d = c?.deadline ? new Date(c.deadline) : null; return !d || Date.now() < d.getTime(); };
+function deckMode(pid, c) {
+  if (beforeDeadline(c)) return { mode: 'free' };
+  const g = S.grants[gk(c.id, pid)];
+  if (g && g.allowance > 0 && g.baseline) return { mode: 'limited', allowance: g.allowance, baseline: g.baseline, reason: g.reason };
+  return { mode: 'locked' };
+}
+function isValidated(pid, cid) { const v = S.validations[gk(cid, pid)]; return !!(v && entry(pid, cid) && v.hash === deckHash(deckOf(pid, cid))); }
+function standings(cid) {
+  const t = {};
+  for (const pid of entrants(cid)) t[pid] = { pid, name: pname(pid), pts: 0, J: 0, V: 0, N: 0, D: 0, gw: 0, gl: 0 };
+  const ghost = () => ({ pts: 0, J: 0, V: 0, N: 0, D: 0, gw: 0, gl: 0 });
+  for (const m of champMatches(cid)) {
+    if (m.status !== 'played' || (!t[m.p1] && !t[m.p2])) continue;
+    const a = t[m.p1] || ghost(), b = t[m.p2] || ghost(), g1 = +m.g1 || 0, g2 = +m.g2 || 0;
+    a.J++; b.J++; a.gw += g1; a.gl += g2; b.gw += g2; b.gl += g1;
+    if (g1 > g2) { a.V++; a.pts += 3; b.D++; } else if (g2 > g1) { b.V++; b.pts += 3; a.D++; } else { a.N++; b.N++; a.pts++; b.pts++; }
+  }
+  return Object.values(t).sort((x, y) => y.pts - x.pts || (y.gw - y.gl) - (x.gw - x.gl) || y.gw - x.gw || x.name.localeCompare(y.name, 'fr'));
+}
+
+/* ================= Rendu ================= */
+let renderQueued = false, pendingRender = false;
+function scheduleRender(force) {
+  if (renderQueued) return; renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; render(force); });
+}
+function render(force) {
+  const ae = document.activeElement;
+  if (!force && ae && $('#view').contains(ae) && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName)) { pendingRender = true; renderChrome(); return; }
+  pendingRender = false; renderChrome();
+  if (!S.uid) { $('#view').innerHTML = S.authChecked ? loginView() : '<div class="empty">Chargement de la ligue…</div>'; return; }
+  const v = currentView();
+  $('#view').innerHTML = ({
+    classement: viewStandings, calendrier: viewCalendar, decks: viewDecks, 'mon-deck': viewMyDeck,
+    arbitre: () => refShell('arbitre', refMatches), 'arbitre-joueurs': () => refShell('arbitre-joueurs', refPlayers),
+    'arbitre-championnats': () => refShell('arbitre-championnats', refChamps), 'arbitre-reglages': () => refShell('arbitre-reglages', refSettings)
+  })[v]();
+  if (v === 'mon-deck') { updateSummary(); updateSearch(); }
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender) render(); }, 0));
+const TABS = [['classement', 'Classement'], ['calendrier', 'Calendrier'], ['decks', 'Deck listes'], ['mon-deck', 'Mon deck']];
+function currentView() {
+  const h = location.hash.replace('#', '');
+  if (/^arbitre(-joueurs|-championnats|-reglages)?$/.test(h)) return h;
+  return TABS.some(t => t[0] === h) ? h : 'classement';
+}
+function renderChrome() {
+  $('#lname').textContent = S.config.name || 'Magic Confrérie Championship';
+  const c = curChamp(); const list = champList();
+  const sel = $('#champsel');
+  if (!sel.contains(document.activeElement)) {
+    sel.innerHTML = list.length
+      ? `<select id="champSelect" aria-label="Championnat">${list.map(x => `<option value="${esc(x.id)}" ${c && x.id === c.id ? 'selected' : ''}>${esc(x.name)}${x.season ? ' — ' + esc(x.season) : ''} · ${esc(FORMATS[x.format]?.label || x.format)}${x.status === 'archived' ? ' (archivé)' : ''}</option>`).join('')}</select>${c ? fmtBadge(c.format) : ''}`
+      : `<small class="muted">Aucun championnat pour l'instant</small>`;
+  }
+  const v = currentView();
+  $('#nav').innerHTML = (S.uid ? [...TABS, ...(isRef() ? [['arbitre', 'Espace arbitre']] : [])] : [])
+    .map(([k, l]) => `<a href="#${k}" class="${k === v || (k === 'arbitre' && v.startsWith('arbitre')) ? 'on' : ''}">${l}</a>`).join('');
+  const me = S.players[S.uid];
+  $('#me').innerHTML = `<a href="./" class="small" style="margin-right:10px">← Site Imaginarium</a>` + (S.uid ? `${me ? '<b>' + esc(me.name) + '</b>' : '<span>Non inscrit</span>'}${isRef() ? ' <span class="badge gold">' + (S.isOwner ? 'Admin' : 'Arbitre') + '</span>' : ''} <button class="sm" data-act="logout" style="margin-left:6px">Déconnexion</button>` : '')
+    + `<div style="margin-top:4px"><span class="muted small">Noms des cartes</span><span class="langsw"><button class="${LANG === 'fr' ? 'on' : ''}" data-act="lang" data-lang="fr">FR</button><button class="${LANG === 'en' ? 'on' : ''}" data-act="lang" data-lang="en">EN</button></span></div>`;
+}
+function loginView() {
+  return `<div class="panel" style="max-width:460px;margin:30px auto"><h2>Ligue Magic de l'Imaginarium</h2>
+    <p class="muted">Connectez-vous avec votre compte du site Imaginarium pour accéder à la ligue : classements, calendrier, deck listes.</p>
+    <form data-form="login"><div class="field"><label>E-mail</label><input type="email" name="email" required autocomplete="email"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" name="pw" required autocomplete="current-password"></div>
+    <button class="primary">Se connecter</button></form>
+    <p class="small" style="margin-top:16px">Pas encore de compte ? <a href="./#compte">Créez-le sur le site Imaginarium</a>, puis revenez ici avec le bouton « MTG » en bas de la page.<br><a href="./#compte">Mot de passe oublié ?</a></p></div>`;
+}
+function statusBanners() {
+  if (S.err) return `<div class="banner bad">Erreur de connexion aux données : ${esc(S.err)}</div>`;
+  if (!S.loaded.all) return `<div class="banner">Chargement des données de la ligue…</div>`;
+  return '';
+}
+const noChamp = () => `<div class="panel empty">Aucun championnat n'a encore été créé.${isRef() ? ' Créez-en un dans <a href="#arbitre-championnats">Espace arbitre › Championnats</a>.' : ' Un arbitre doit en créer un.'}</div>`;
+function cardsBanner() {
+  if (CARDS.ready) return '';
+  if (CARDS.failed) return `<div class="banner warn small">La base de légalité des cartes n'a pas pu être chargée : seuls le nombre de cartes et d'exemplaires sont contrôlés. Rechargez la page pour réessayer.</div>`;
+  return '';
+}
+function deadlineBanner(c) {
+  if (!c.deadline) return `<div class="banner">Aucune date limite d'enregistrement fixée pour ce championnat : les deck listes sont modifiables librement.</div>`;
+  return beforeDeadline(c)
+    ? `<div class="banner ok">Enregistrement des deck listes ouvert jusqu'au <b>${fmtDate(c.deadline)}</b>. Modifications libres jusque-là.</div>`
+    : `<div class="banner">Enregistrement clos depuis le ${fmtDate(c.deadline)}. Les changements se font désormais selon les résultats des matchs.</div>`;
+}
+
+/* ---- Classement ---- */
+function viewStandings() {
+  const c = curChamp(); if (!c) return statusBanners() + noChamp();
+  const rows = standings(c.id); const played = champMatches(c.id).filter(m => m.status === 'played').length;
+  let h = statusBanners() + `<div class="panel"><h2>Classement — ${esc(c.name)}</h2>
+  <p class="muted small" style="margin-top:-6px">${fmtBadge(c.format)} Victoire 3 pts · Égalité 1 pt · Défaite 0 pt — ${played} match${played > 1 ? 's' : ''} joué${played > 1 ? 's' : ''}. Départage : différence de manches, puis manches gagnées.</p>`;
+  if (!rows.length) return h + `<div class="empty">Aucun joueur inscrit à ce championnat.</div></div>`;
+  h += `<table><thead><tr><th class="n">#</th><th>Joueur</th><th class="n">Pts</th><th class="n">J</th><th class="n">V</th><th class="n">N</th><th class="n">D</th><th class="n">Manches</th></tr></thead><tbody>`;
+  let prev = null, rank = 0;
+  rows.forEach((r, i) => {
+    const key = r.pts + '|' + (r.gw - r.gl) + '|' + r.gw; if (key !== prev) rank = i + 1; prev = key;
+    h += `<tr class="${r.pid === S.uid ? 'mine' : ''}"><td class="n rank">${rank === 1 && r.J ? '🏆' : rank}</td><td>${esc(r.name)}</td><td class="n pts">${r.pts}</td><td class="n">${r.J}</td><td class="n">${r.V}</td><td class="n">${r.N}</td><td class="n">${r.D}</td><td class="n">${r.gw}–${r.gl}</td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+
+/* ---- Calendrier ---- */
+function matchLine(m) {
+  const mine = m.p1 === S.uid || m.p2 === S.uid; const you = mine ? ' <span class="badge gold">Vous</span>' : '';
+  if (m.status === 'played') {
+    const g1 = +m.g1 || 0, g2 = +m.g2 || 0;
+    return `<div class="match"><div class="when">${fmtDate(m.date)}</div><div class="vs"><span class="${g1 > g2 ? 'win' : ''}">${esc(pname(m.p1))}</span> <span class="muted">vs</span> <span class="${g2 > g1 ? 'win' : ''}">${esc(pname(m.p2))}</span>${you}</div><div class="score">${g1} – ${g2}</div><div>${g1 === g2 ? '<span class="badge warn">Égalité</span>' : ''}</div></div>`;
+  }
+  return `<div class="match"><div class="when">${fmtDate(m.date)}</div><div class="vs">${esc(pname(m.p1))} <span class="muted">vs</span> ${esc(pname(m.p2))}${you}</div>${m.place ? `<div class="muted small">${esc(m.place)}</div>` : ''}</div>`;
+}
+function grouped(list) {
+  let h = '', cur = null;
+  for (const m of list) { const k = monthKey(m.date); if (k !== cur) { h += `<div class="month">${esc(k)}</div>`; cur = k; } h += matchLine(m); }
+  return h;
+}
+function viewCalendar() {
+  const c = curChamp(); if (!c) return statusBanners() + noChamp();
+  const ms = champMatches(c.id);
+  const up = ms.filter(m => m.status !== 'played').sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const done = ms.filter(m => m.status === 'played').sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return statusBanners() + `<div class="grid2">
+    <div class="panel"><h2>Matchs à venir</h2>${up.length ? grouped(up) : '<div class="empty">Aucun match programmé.</div>'}</div>
+    <div class="panel"><h2>Résultats</h2>${done.length ? grouped(done) : '<div class="empty">Aucun résultat pour l\'instant.</div>'}</div></div>`;
+}
+
+/* ---- Deck listes ---- */
+function cardList(arr, chk, one) {
+  if (!arr || !arr.length) return '<div class="muted small">—</div>';
+  return `<div class="cards ${one ? 'one' : ''}">${[...arr].sort((x, y) => dn(x.n).localeCompare(dn(y.n), 'fr')).map(c => { const is = chk?.issues.get(keyOf(c.n));
+    return `<div><span class="q">${c.q}</span>${cardLink(c.n)}${is ? `<span class="flag ${is.type}">${is.label}</span>` : ''}</div>`; }).join('')}</div>`;
+}
+function deckBadges(pid, c) {
+  const chk = checkDeck(deckOf(pid, c.id), c.format);
+  let b = chk.ok ? '<span class="badge ok">Conforme</span>' : '<span class="badge bad">Non conforme</span>';
+  if (chk.gcCount != null) b += ` <span class="badge ${chk.gcCount > 3 ? 'bad' : 'gold'}">${chk.gcCount} GC</span>`;
+  b += isValidated(pid, c.id) ? ' <span class="badge ok">✓ Vérifié par un arbitre</span>' : ' <span class="badge warn">À vérifier</span>';
+  return b;
+}
+function deckBody(d, chk, c, extra = '') {
+  const isCmd = FORMATS[c.format]?.kind === 'commander';
+  return `<div>${isCmd ? `<h3>Commandant</h3>${cardList(d.cmd, chk, true)}<h3 style="margin-top:10px">Deck (${chk.main})</h3>` : `<h3>Deck principal (${chk.main})</h3>`}${cardList(d.main, chk)}</div>
+    <div>${isCmd ? '' : `<h3>Réserve (${chk.side})</h3>${cardList(d.side, chk, true)}`}${extra}</div>`;
+}
+function viewDecks() {
+  const c = curChamp(); if (!c) return statusBanners() + noChamp();
+  const ids = entrants(c.id);
+  let h = statusBanners() + cardsBanner() + `<h2>Deck listes — ${esc(c.name)} ${fmtBadge(c.format)}</h2>`;
+  if (!ids.length) return h + `<div class="panel empty">Aucun joueur inscrit à ce championnat.</div>`;
+  for (const pid of ids) {
+    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format); const isCmd = chk.F.kind === 'commander';
+    h += `<details class="deck"><summary><span class="nm">${esc(pname(pid))}${pid === S.uid ? ' <span class="badge gold">Vous</span>' : ''}${isCmd && d.cmd?.length ? ` <span class="muted small">· ${esc(d.cmd.map(x => x.n).join(' & '))}</span>` : ''}</span>
+      <span class="muted small">${isCmd ? (chk.cmd + chk.main) + ' cartes' : chk.main + ' + ' + chk.side}</span> ${deckBadges(pid, c)}</summary>
+      <div class="body">${deckBody(d, chk, c, `<p class="muted small" style="margin-top:12px">Mis à jour : ${fmtDate(entry(pid, c.id)?.updatedAt)}</p>`)}</div></details>`;
+  }
+  return h;
+}
+
+/* ---- Mon deck ---- */
+function viewMyDeck() {
+  let h = statusBanners();
+  const me = S.players[S.uid];
+  if (!me) return h + `<div class="panel" style="max-width:520px"><h2>Rejoindre la ligue</h2>
+      <p class="muted">Choisissez le nom sous lequel vous apparaîtrez dans les classements et le calendrier.</p>
+      <form data-form="join"><div class="field"><label>Pseudo</label><input name="name" maxlength="40" required placeholder="ex. Jace du Club" value="${esc(S.sitePseudo || '')}"></div>
+      <button class="primary">S'inscrire</button></form></div>`;
+  const c = curChamp(); if (!c) return h + noChamp();
+  const e = entry(S.uid, c.id);
+  if (!e) return h + `<div class="panel" style="max-width:560px"><h2>${esc(c.name)} ${fmtBadge(c.format)}</h2>
+      ${c.status === 'archived' ? '<p class="muted">Ce championnat est archivé : les inscriptions sont fermées.</p>'
+      : `<p class="muted">Vous n'êtes pas encore inscrit à ce championnat.</p><button class="primary" data-act="enter-champ">Participer à ce championnat</button>`}</div>`;
+  const mode = deckMode(S.uid, c); const isCmd = FORMATS[c.format]?.kind === 'commander';
+  h += cardsBanner() + deadlineBanner(c);
+  if (mode.mode === 'limited') h += `<div class="banner ok">Vous pouvez changer <b>${mode.allowance} carte${mode.allowance > 1 ? 's' : ''}</b> par rapport à votre liste de référence${mode.reason ? ' (' + esc(mode.reason) + ')' : ''}.</div>`;
+  if (mode.mode === 'locked') h += `<div class="banner warn">Votre deck liste est verrouillée. Elle pourra être modifiée quand un arbitre aura saisi le résultat de votre prochain match.</div>`;
+  if (S.draftCid !== c.id) { S.draft = null; S.draftCid = c.id; }
+  const text = S.draft ?? deckToText(e.deck);
+  const help = isCmd
+    ? `Une carte par ligne (<code>1 Nom de la carte</code>, nom anglais ou français). Commencez par une ligne <code>Commander</code> suivie de votre commandant, puis une ligne <code>Deck</code> et les 99 autres cartes.`
+    : `Une carte par ligne (<code>4 Nom de la carte</code>, nom anglais ou français). Ajoutez une ligne <code>Sideboard</code> avant votre réserve. Un export MTG Arena se colle tel quel.`;
+  const ph = isCmd ? 'Commander&#10;1 Nom du commandant&#10;&#10;Deck&#10;1 Nom de carte&#10;…' : '4 Nom de carte&#10;…&#10;&#10;Sideboard&#10;2 Nom de carte';
+  if (mode.mode !== 'locked' && CARDS.ready) h += `<div class="panel"><h2>Ajouter des cartes</h2>
+      <div class="search-wrap"><input id="cardSearch" type="search" autocomplete="off" placeholder="Rechercher une carte (français ou anglais)… ex. foudre, Lightning Bolt" value="${esc(S.search || '')}"></div>
+      <div class="sres" id="searchRes"></div>
+      <p class="hint">Cliquez sur le nom d'une carte pour voir sa fiche. Les cartes sont ajoutées à la liste ci-dessous ; pensez à enregistrer.</p></div>`;
+  h += `<div class="grid2">
+    <div class="panel"><h2>Ma deck liste ${fmtBadge(c.format)}</h2>
+      <p class="muted small" style="margin-top:-6px">${help}</p>
+      <textarea id="deckText" spellcheck="false" ${mode.mode === 'locked' ? 'readonly' : ''} placeholder="${ph}">${esc(text)}</textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" data-act="save-deck" id="saveBtn" ${mode.mode === 'locked' ? 'disabled' : ''}>Enregistrer ma deck liste</button>
+        <button data-act="reset-draft">Annuler les modifications</button></div></div>
+    <div><div class="panel"><h2>Contrôle</h2><div id="deckSummary"></div></div>
+      <div class="panel"><h3>Statut</h3>${deckBadges(S.uid, c)}
+        <p class="muted small">Dernier enregistrement : ${fmtDate(e.updatedAt)}</p>
+        <form data-form="rename" class="row"><div class="field" style="margin:0"><label>Pseudo</label><input name="name" maxlength="40" value="${esc(me.name)}"></div><button>Renommer</button></form></div></div></div>`;
+  return h;
+}
+function summaryHtml(deck, bad, format, mode) {
+  const chk = checkDeck(deck, format); const isCmd = chk.F.kind === 'commander';
+  let h = '<div class="counts">';
+  if (isCmd) {
+    h += `<div class="count"><span class="muted small">Total</span><b style="color:${chk.cmd + chk.main === 100 ? 'var(--ok)' : 'var(--warn)'}">${chk.cmd + chk.main} / 100</b></div>
+      <div class="count"><span class="muted small">Commandant</span><b style="color:${chk.cmd >= 1 && chk.cmd <= 2 ? 'var(--ok)' : 'var(--warn)'}">${chk.cmd}</b></div>`;
+    if (chk.gcCount != null) h += `<div class="count"><span class="muted small">Game Changers</span><b style="color:${chk.gcCount <= 3 ? 'var(--ok)' : 'var(--bad)'}">${chk.gcCount} / 3</b></div>`;
+  } else {
+    h += `<div class="count"><span class="muted small">Deck principal</span><b style="color:${chk.main === 60 ? 'var(--ok)' : 'var(--warn)'}">${chk.main} / 60</b></div>
+      <div class="count"><span class="muted small">Réserve</span><b style="color:${chk.side <= 15 ? 'var(--ok)' : 'var(--bad)'}">${chk.side} / 15</b></div>`;
+  }
+  h += '</div>';
+  h += chk.ok ? `<div class="badge ok">${CARDS.ready ? 'Liste conforme au format ' + esc(chk.F.label) : 'Nombre de cartes et exemplaires corrects'}</div>`
+    : `<ul class="issues">${chk.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
+  if (chk.warns.length) h += `<ul class="warns small">${chk.warns.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+  if (bad.length) h += `<p class="small" style="color:var(--warn)">Lignes ignorées : ${bad.map(esc).join(', ')}</p>`;
+  let canSave = mode.mode !== 'locked';
+  if (mode.mode === 'limited') {
+    const d = diffDeck(mode.baseline, deck); const over = d.count > mode.allowance;
+    h += `<h3 style="margin-top:14px">Changements : <span style="color:${over ? 'var(--bad)' : 'var(--ok)'}">${d.count} / ${mode.allowance}</span></h3>` + diffHtml(d);
+    if (over) h += `<p class="small" style="color:var(--bad)">Vous dépassez le nombre de changements autorisés.</p>`;
+    canSave = !over && chk.ok;
+  }
+  if (mode.mode === 'free' && !chk.ok) h += `<p class="hint">Vous pouvez enregistrer une liste incomplète tant que la date limite n'est pas passée.</p>`;
+  if (isCmd) h += `<p class="hint"><b>Bracket 3</b> — à vérifier par l'arbitre : ${BRACKET3_NOTES.map(esc).join(' ')}</p>`;
+  if (CARDS.ready) h += `<p class="hint">Base de cartes Scryfall du ${fmtDate(CARDS.updated, false)}.</p>`;
+  return { html: h, canSave };
+}
+function updateSummary() {
+  const box = $('#deckSummary'), ta = $('#deckText'); const c = curChamp(); if (!box || !ta || !c) return;
+  const { deck, bad } = parseDeck(ta.value);
+  const r = summaryHtml(deck, bad, c.format, deckMode(S.uid, c)); box.innerHTML = r.html;
+  const b = $('#saveBtn'); if (b) b.disabled = !r.canSave;
+}
+function diffHtml(d) {
+  if (!d.added.length && !d.removed.length) return '<p class="muted small">Aucun changement par rapport à la liste de référence.</p>';
+  const z = x => x.zone !== 'main' ? ` <span class="muted">(${ZONE_LABEL[x.zone]})</span>` : '';
+  return `<div class="diff">${d.removed.map(c => `<div class="rem">− ${c.q} ${esc(dn(c.n))}${z(c)}</div>`).join('')}${d.added.map(c => `<div class="add">+ ${c.q} ${esc(dn(c.n))}${z(c)}</div>`).join('')}</div>`;
+}
+
+/* ================= Espace arbitre ================= */
+const confirmBtn = (act, label, attrs = '', cls = 'sm danger') => `<button type="button" class="${cls}" data-act="${act}" data-confirm="1" ${attrs}>${label}</button>`;
+function refShell(v, bodyFn) {
+  if (!isRef()) return `<div class="panel empty">Réservé aux arbitres de la ligue.</div>`;
+  const sub = [['arbitre', 'Matchs et résultats'], ['arbitre-joueurs', 'Joueurs et decks'], ['arbitre-championnats', 'Championnats'], ['arbitre-reglages', 'Réglages']];
+  const c = curChamp();
+  const scoped = v === 'arbitre' || v === 'arbitre-joueurs';
+  return statusBanners() + `<div class="subnav">${sub.map(([k, l]) => `<a href="#${k}" class="${k === v ? 'on' : ''}">${l}</a>`).join('')}
+</div>`
+    + (scoped && !c ? noChamp() : (scoped ? `<p class="muted small" style="margin:-6px 0 14px">Championnat affiché : <b>${esc(c.name)}</b> ${fmtBadge(c.format)} — changez-le avec le sélecteur en haut de page.</p>` : '') + bodyFn(c));
+}
+function playerOptions(cid, sel) {
+  return entrants(cid).map(pid => `<option value="${esc(pid)}" ${pid === sel ? 'selected' : ''}>${esc(pname(pid))}</option>`).join('');
+}
+
+/* -- Matchs -- */
+function refMatches(c) {
+  const a = allowOf(c);
+  let h = `<div class="panel"><h2>Programmer des matchs</h2><div class="grid2"><div>
+    <h3>Match individuel</h3>
+    <form data-form="add-match"><div class="row"><div class="field"><label>Joueur 1</label><select name="p1" required><option value="">—</option>${playerOptions(c.id)}</select></div>
+    <div class="field"><label>Joueur 2</label><select name="p2" required><option value="">—</option>${playerOptions(c.id)}</select></div></div>
+    <div class="row"><div class="field"><label>Date et heure</label><input type="datetime-local" name="date" required></div>
+    <div class="field"><label>Lieu (facultatif)</label><input name="place" placeholder="Local de l'association"></div></div>
+    <button class="primary">Ajouter le match</button></form></div>
+    <div><h3>Générer une journée</h3><p class="muted small">Apparie tous les inscrits selon le classement, en évitant les adversaires déjà rencontrés.</p>
+    <form data-form="gen"><div class="field"><label>Date et heure</label><input type="datetime-local" name="date" required></div>
+    <button>Proposer des appariements</button></form>${previewHtml(c)}</div></div></div>`;
+  const ms = champMatches(c.id).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+  h += `<div class="panel"><h2>Matchs et résultats</h2><p class="muted small" style="margin-top:-6px">Saisissez les manches gagnées (2 manches). « Valider le résultat » accorde à chaque joueur ${a.win} / ${a.draw} / ${a.loss} changements selon son résultat. « Modifier » permet de tout corriger.</p>`;
+  if (!ms.length) h += `<div class="empty">Aucun match programmé.</div>`;
+  const opt = v => [0, 1, 2].map(n => `<option ${+v === n ? 'selected' : ''}>${n}</option>`).join('');
+  const ghostOpt = pid => entry(pid, c.id) ? '' : `<option value="${esc(pid)}" selected>${esc(pname(pid))}</option>`;
+  for (const m of ms) {
+    if (S.editMatch === m.id) {
+      h += `<form class="editbox" data-form="edit-match" data-id="${esc(m.id)}"><h3>Modifier le match</h3>
+        <div class="row"><div class="field"><label>Joueur 1</label><select name="p1">${playerOptions(c.id, m.p1)}${ghostOpt(m.p1)}</select></div>
+        <div class="field"><label>Joueur 2</label><select name="p2">${playerOptions(c.id, m.p2)}${ghostOpt(m.p2)}</select></div></div>
+        <div class="row"><div class="field"><label>Date et heure</label><input type="datetime-local" name="date" value="${esc(toLocalInput(m.date))}"></div>
+        <div class="field"><label>Lieu</label><input name="place" value="${esc(m.place || '')}"></div></div>
+        <div class="row"><div class="field"><label>Statut</label><select name="status"><option value="scheduled" ${m.status !== 'played' ? 'selected' : ''}>À jouer</option><option value="played" ${m.status === 'played' ? 'selected' : ''}>Joué</option></select></div>
+        <div class="field"><label>Manches J1</label><select name="g1">${opt(m.g1)}</select></div><div class="field"><label>Manches J2</label><select name="g2">${opt(m.g2)}</select></div></div>
+        <p class="hint">Enregistrer ici ne modifie pas les changements de cartes déjà accordés.</p>
+        <div class="row"><button class="primary sm">Enregistrer</button><button type="button" class="sm" data-act="cancel-edit">Annuler</button>
+        ${m.status === 'played' ? confirmBtn('reset-result', 'Effacer le résultat', `data-id="${esc(m.id)}"`) : ''}
+        ${confirmBtn('del-match', 'Supprimer le match', `data-id="${esc(m.id)}"`)}</div></form>`;
+      continue;
+    }
+    h += `<form class="match" data-form="result" data-id="${esc(m.id)}"><div class="when">${fmtDate(m.date)}</div>
+      <div class="vs">${esc(pname(m.p1))} <span class="muted">vs</span> ${esc(pname(m.p2))} ${m.status === 'played' ? '<span class="badge ok">Joué</span>' : ''}${m.place ? ` <span class="muted small">· ${esc(m.place)}</span>` : ''}</div>
+      <div class="scoresel"><select name="g1">${opt(m.g1)}</select>–<select name="g2">${opt(m.g2)}</select></div>
+      <label class="chk"><input type="checkbox" name="grant" ${m.status === 'played' ? '' : 'checked'}> Autoriser les changements</label>
+      <button class="sm primary">${m.status === 'played' ? 'Corriger' : 'Valider le résultat'}</button>
+      <button type="button" class="sm" data-act="edit-match" data-id="${esc(m.id)}">Modifier</button>
+      ${confirmBtn('del-match', 'Supprimer', `data-id="${esc(m.id)}"`)}</form>`;
+  }
+  return h + `</div>`;
+}
+function metCount(cid, a, b) { return champMatches(cid).filter(m => (m.p1 === a && m.p2 === b) || (m.p1 === b && m.p2 === a)).length; }
+function generatePairs(cid) {
+  const pool = standings(cid).map(r => r.pid); const pairs = []; let bye = null;
+  if (pool.length % 2) {
+    const cnt = pid => champMatches(cid).filter(m => m.p1 === pid || m.p2 === pid).length;
+    bye = [...pool].sort((x, y) => cnt(y) - cnt(x) || pool.indexOf(y) - pool.indexOf(x))[0];
+    pool.splice(pool.indexOf(bye), 1);
+  }
+  while (pool.length) {
+    const a = pool.shift(); let best = 0, bestMet = Infinity;
+    pool.forEach((b, i) => { const k = metCount(cid, a, b); if (k < bestMet) { bestMet = k; best = i; } });
+    pairs.push([a, pool.splice(best, 1)[0]]);
+  }
+  return { pairs, bye };
+}
+function previewHtml(c) {
+  if (!S.preview || S.preview.cid !== c.id) return '';
+  const { pairs, bye, date } = S.preview;
+  return `<div class="banner" style="margin-top:12px"><b>${fmtDate(date)}</b>${pairs.map(([a, b]) => `<div>${esc(pname(a))} <span class="muted">vs</span> ${esc(pname(b))}${metCount(c.id, a, b) ? ' <span class="badge warn">déjà rencontrés</span>' : ''}</div>`).join('')}
+    ${bye ? `<div class="muted small">Exempt : ${esc(pname(bye))}</div>` : ''}
+    <div class="row" style="margin-top:10px"><button class="sm primary" data-act="confirm-gen">Créer ces ${pairs.length} match(s)</button><button class="sm" data-act="cancel-gen">Annuler</button></div></div>`;
+}
+
+/* -- Joueurs et decks -- */
+function refPlayers(c) {
+  const ids = entrants(c.id);
+  const others = Object.keys(S.players).filter(pid => !entry(pid, c.id)).sort((a, b) => pname(a).localeCompare(pname(b), 'fr'));
+  let h = cardsBanner() + `<div class="panel"><h2>Joueurs et decks</h2><p class="muted small" style="margin-top:-6px">Ouvrez une fiche pour renommer le joueur, corriger sa liste sans limite, gérer sa vérification et ses changements autorisés, le retirer du championnat ou le supprimer de la ligue.</p>`;
+  if (others.length) h += `<form class="row" data-form="ref-enter"><div class="field" style="margin:0"><label>Inscrire un membre de la ligue à ce championnat</label><select name="pid">${others.map(pid => `<option value="${esc(pid)}">${esc(pname(pid))}</option>`).join('')}</select></div><button class="sm">Inscrire</button></form>`;
+  if (!ids.length) return h + `<div class="empty">Aucun joueur inscrit à ce championnat.</div></div>`;
+  h += `</div>`;
+  for (const pid of ids) {
+    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format); const key = gk(c.id, pid);
+    const g = S.grants[key]; const mode = deckMode(pid, c); const v = S.validations[key];
+    const diff = g?.baseline ? diffDeck(g.baseline, d) : null;
+    const nM = champMatches(c.id).filter(m => m.p1 === pid || m.p2 === pid).length;
+    const modeTxt = mode.mode === 'free' ? 'Modifications libres' : mode.mode === 'limited' ? `${mode.allowance} changement(s) autorisé(s)` : 'Verrouillé';
+    h += `<details class="deck" ${S.openPlayer === pid ? 'open' : ''} data-pid="${esc(pid)}"><summary><span class="nm">${esc(pname(pid))}</span><span class="muted small">${modeTxt}</span> ${deckBadges(pid, c)}</summary>
+      <div class="body"><div>
+        <form data-form="ref-deck" data-pid="${esc(pid)}"><h3>Deck liste</h3>
+          <textarea name="deck" data-refdeck="${esc(pid)}" spellcheck="false" style="min-height:300px">${esc(deckToText(d))}</textarea>
+          <label class="chk" style="margin-top:8px"><input type="checkbox" name="rebase"> Prendre cette liste comme nouvelle référence pour les changements</label>
+          <div class="row" style="margin-top:8px"><button class="sm primary">Enregistrer la liste</button></div>
+          <p class="hint">Correction arbitre : aucune limite de changements ne s'applique.</p></form>
+        <div data-check="${esc(pid)}">${checkHtml(chk)}</div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:2fr 1fr;gap:14px">${deckBody(d, chk, c)}</div>
+      </div>
+      <div>
+        <h3>Joueur</h3>
+        <form class="row" data-form="ref-rename" data-pid="${esc(pid)}"><div class="field" style="margin:0"><label>Pseudo</label><input name="name" maxlength="40" value="${esc(pname(pid))}"></div><button class="sm">Renommer</button></form>
+        <p class="muted small">Inscrit le ${fmtDate(entry(pid, c.id)?.joinedAt, false)} · liste modifiée le ${fmtDate(entry(pid, c.id)?.updatedAt)} · ${nM} match(s)</p>
+        <h3 style="margin-top:14px">Vérification</h3>
+        ${v ? `<p class="small">${isValidated(pid, c.id) ? '✓ Liste actuelle vérifiée' : '<span style="color:var(--warn)">La liste a changé depuis la vérification</span>'} (${fmtDate(v.at)})</p>` : '<p class="muted small">Jamais vérifiée.</p>'}
+        <div class="row"><button class="sm primary" data-act="validate" data-pid="${esc(pid)}" ${isValidated(pid, c.id) ? 'disabled' : ''}>${isValidated(pid, c.id) ? '✓ Vérifié' : 'Marquer comme vérifié'}</button>
+        ${v ? confirmBtn('unvalidate', 'Retirer la vérification', `data-pid="${esc(pid)}"`) : ''}</div>
+        <h3 style="margin-top:14px">Changements autorisés</h3>
+        ${g ? `<p class="small">${g.allowance} carte(s)${g.reason ? ' · ' + esc(g.reason) : ''} · ${fmtDate(g.at)}</p>` : '<p class="muted small">Aucune autorisation en cours.</p>'}
+        ${diff ? `<p class="small">Changements utilisés : <b>${diff.count}</b>${g.allowance ? ' / ' + g.allowance : ''}</p>${diffHtml(diff)}` : ''}
+        <form class="row" data-form="grant" data-pid="${esc(pid)}" style="margin-top:8px"><div class="field" style="margin:0;max-width:110px"><label>Cartes</label><input type="number" name="n" min="0" max="100" value="${g?.allowance ?? 0}"></div><button class="sm">Accorder</button>
+        ${g ? confirmBtn('del-grant', 'Supprimer l\'autorisation', `data-pid="${esc(pid)}"`) : ''}</form>
+        <p class="hint">« Accorder » prend la liste actuelle comme référence. 0 verrouille la liste.</p>
+        <h3 style="margin-top:14px;color:var(--bad)">Retirer / supprimer</h3>
+        <label class="chk"><input type="checkbox" data-delm="${esc(pid)}"> Supprimer aussi ses ${nM} match(s) de ce championnat</label>
+        <p class="hint">Sans cette case, ses matchs joués restent comptés pour ses adversaires.</p>
+        <div class="row" style="margin-top:6px">${confirmBtn('leave-champ', 'Retirer de ce championnat', `data-pid="${esc(pid)}"`)}${confirmBtn('del-player', 'Supprimer de toute la ligue', `data-pid="${esc(pid)}"`)}</div>
+      </div></div></details>`;
+  }
+  return h;
+}
+function checkHtml(chk) {
+  let h = chk.ok ? `<p class="badge ok">Format ${esc(chk.F.label)} respecté</p>` : `<ul class="issues">${chk.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
+  if (chk.warns.length) h += `<ul class="warns small">${chk.warns.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
+  if (chk.F.kind === 'commander') h += `<p class="hint"><b>Bracket 3</b> — à vérifier : ${BRACKET3_NOTES.map(esc).join(' ')}</p>`;
+  return h;
+}
+
+/* -- Championnats -- */
+function champForm(c) {
+  const a = allowOf(c); const isNew = !c;
+  return `<form data-form="champ" ${c ? `data-id="${esc(c.id)}"` : ''}>
+    <div class="row"><div class="field"><label>Nom du championnat</label><input name="name" required value="${esc(c?.name || '')}" placeholder="ex. Ligue Modern"></div>
+    <div class="field"><label>Format</label><select name="format">${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}" ${c?.format === k ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
+    <div class="field" style="max-width:150px"><label>Saison</label><input name="season" value="${esc(c?.season || '')}" placeholder="2026-2027"></div></div>
+    <div class="row"><div class="field"><label>Date limite d'enregistrement des deck listes</label><input type="datetime-local" name="deadline" value="${esc(toLocalInput(c?.deadline))}"></div>
+    <div class="field" style="max-width:180px"><label>Statut</label><select name="status"><option value="active" ${c?.status !== 'archived' ? 'selected' : ''}>En cours</option><option value="archived" ${c?.status === 'archived' ? 'selected' : ''}>Archivé</option></select></div></div>
+    <label>Cartes modifiables après un match</label>
+    <div class="row"><div class="field"><label>Victoire</label><input type="number" min="0" max="100" name="win" value="${a.win}"></div>
+    <div class="field"><label>Égalité</label><input type="number" min="0" max="100" name="draw" value="${a.draw}"></div>
+    <div class="field"><label>Défaite</label><input type="number" min="0" max="100" name="loss" value="${a.loss}"></div></div>
+    <div class="row"><button class="primary sm">${isNew ? 'Créer le championnat' : 'Enregistrer'}</button>${isNew ? '' : '<button type="button" class="sm" data-act="cancel-champ">Fermer</button>'}</div></form>`;
+}
+function refChamps() {
+  const list = champList(); const cur = curChamp();
+  let h = `<div class="panel"><h2>Championnats</h2><p class="muted small" style="margin-top:-6px">Chaque championnat a son format, ses inscrits, ses deck listes, son calendrier et son classement. Un même joueur peut participer à plusieurs championnats avec un deck différent dans chacun.</p>`;
+  if (!list.length) h += `<div class="empty">Aucun championnat. Créez le premier ci-dessous.</div>`;
+  for (const c of list) {
+    const nP = entrants(c.id).length, nM = champMatches(c.id).length;
+    h += `<div class="champ-card ${cur && cur.id === c.id ? 'cur' : ''}">`;
+    if (S.editChamp === c.id) { h += `<h3>Modifier ${esc(c.name)}</h3>` + champForm(c); }
+    else h += `<div class="row" style="align-items:center"><div style="flex:1;min-width:220px"><b>${esc(c.name)}</b> ${fmtBadge(c.format)} ${c.season ? `<span class="muted small">${esc(c.season)}</span>` : ''} ${c.status === 'archived' ? '<span class="badge">Archivé</span>' : ''}
+        <div class="muted small">${nP} inscrit(s) · ${nM} match(s) · date limite : ${c.deadline ? fmtDate(c.deadline) : 'aucune'}</div></div>
+        <button class="sm" data-act="select-champ" data-id="${esc(c.id)}" ${cur && cur.id === c.id ? 'disabled' : ''}>${cur && cur.id === c.id ? 'Affiché' : 'Afficher'}</button>
+        <button class="sm" data-act="edit-champ" data-id="${esc(c.id)}">Modifier</button>
+        ${confirmBtn('wipe-champ', 'Effacer matchs et résultats', `data-id="${esc(c.id)}"`)}
+        ${confirmBtn('del-champ', 'Supprimer', `data-id="${esc(c.id)}"`)}</div>`;
+    h += `</div>`;
+  }
+  h += `</div><div class="panel"><h2>Nouveau championnat</h2>${champForm(null)}</div>`;
+  h += `<div class="panel"><h3>Règles appliquées par format</h3><ul class="small" style="margin:0;padding-left:18px">
+    <li><b>Standard, Pioneer, Modern</b> : 60 cartes exactement, réserve de 15 maximum, 4 exemplaires maximum (hors terrains de base), aucune carte bannie ou non légale dans le format.</li>
+    <li><b>Commander · Bracket 3</b> : 100 cartes commandant compris, 1 exemplaire par carte (hors terrains de base), pas de réserve, commandant légendaire, identité couleur respectée, aucune carte bannie, 3 Game Changers maximum. ${BRACKET3_NOTES.map(esc).join(' ')} (contrôle arbitre).</li>
+    <li>Match en 2 manches pour tous les formats : victoire 3 pts, égalité 1, défaite 0.</li></ul></div>`;
+  return h;
+}
+
+/* -- Réglages -- */
+function refSettings() {
+  const c = S.config;
+  let h = `<div class="grid2"><div class="panel"><h2>Ligue</h2>
+    <form data-form="league"><div class="field"><label>Nom affiché en haut de page</label><input name="name" value="${esc(c.name || 'Magic Confrérie Championship')}"></div>
+    <button class="primary">Enregistrer</button></form>
+    <h3 style="margin-top:18px">Base de légalité des cartes</h3>
+    <p class="small">${CARDS.ready ? `<span class="badge ok">Chargée</span> ${CARDS.count.toLocaleString('fr-FR')} cartes · données Scryfall du ${fmtDate(CARDS.updated, false)}` : '<span class="badge warn">Non disponible</span> Seuls les nombres de cartes et d\'exemplaires sont contrôlés.'}</p>
+    <p class="hint">Les bans et rotations changent au fil de l'année : la base est remise à jour par l'administrateur après chaque annonce.</p></div>`;
+  const ids = Object.keys(S.players).sort((x, y) => pname(x).localeCompare(pname(y), 'fr'));
+  h += `<div class="panel"><h2>Arbitres</h2><p class="muted small" style="margin-top:-6px">Les MJ du site Imaginarium sont administrateurs de la ligue et arbitres d'office. ${S.isOwner ? 'Cochez les joueurs qui doivent aussi être arbitres.' : 'Seul un MJ peut nommer les arbitres.'}</p>`;
+  if (!ids.length) h += `<div class="empty">Les joueurs inscrits apparaîtront ici.</div>`;
+  for (const pid of ids) h += `<div class="ref-row"><span class="nm">${esc(pname(pid))}</span>
+    <label class="chk"><input type="checkbox" data-act="toggle-ref" data-pid="${esc(pid)}" ${S.players[pid].is_referee ? 'checked' : ''} ${S.isOwner ? '' : 'disabled'}> Arbitre</label></div>`;
+  h += `</div></div>`;
+  return h;
+}
+
+/* ================= Base de données Supabase (comptes du site Imaginarium) ================= */
+const SB_URL = 'https://xkelaxogkkjjkcvgxjsu.supabase.co';
+const SB_KEY = 'sb_publishable_RjOPp7wzvXJyxanlHMHCQw_JfhLi2gN';
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const run = async p => { const { data, error } = await p; if (error) throw error; return data; };
+const T = n => sb.from('mtg_' + n);
+const isoOrNull = v => v ? new Date(v).toISOString() : null;
+async function loadAll() {
+  try {
+    const [cfg, champs, players, entries, matches, grants, vals] = await Promise.all([
+      run(T('config').select('*').eq('id', 1).maybeSingle()), run(T('championships').select('*')), run(T('players').select('*')),
+      run(T('entries').select('*')), run(T('matches').select('*')), run(T('grants').select('*')), run(T('validations').select('*'))]);
+    S.config = cfg || {};
+    S.champs = Object.fromEntries(champs.map(c => [c.id, { name: c.name, format: c.format, season: c.season, deadline: c.deadline, status: c.status, allow: c.allow, createdAt: c.created_at }]));
+    const P = Object.fromEntries(players.map(p => [p.id, { name: p.name, is_referee: p.is_referee, joinedAt: p.created_at, entries: {} }]));
+    for (const e of entries) if (P[e.player_id]) P[e.player_id].entries[e.champ_id] = { deck: { ...emptyDeck(), ...e.deck }, joinedAt: e.joined_at, updatedAt: e.updated_at };
+    S.players = P;
+    S.matches = matches.map(m => ({ id: m.id, cid: m.champ_id, p1: m.p1, p2: m.p2, date: m.date, place: m.place, status: m.status, g1: m.g1, g2: m.g2 }));
+    S.grants = Object.fromEntries(grants.map(g => [gk(g.champ_id, g.player_id), { cid: g.champ_id, pid: g.player_id, allowance: g.allowance, baseline: g.baseline, reason: g.reason, matchId: g.match_id, at: g.at }]));
+    S.validations = Object.fromEntries(vals.map(v => [gk(v.champ_id, v.player_id), { cid: v.champ_id, pid: v.player_id, hash: v.hash, at: v.at, by: v.by }]));
+    S.err = null; S.loaded.all = true;
+  } catch (e) { console.error(e); S.err = e.message || 'erreur inconnue'; }
+  scheduleRender();
+}
+let reloadT = null;
+const reloadSoon = () => { clearTimeout(reloadT); reloadT = setTimeout(loadAll, 250); };
+async function write(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); await loadAll(); return true; }
+  catch (e) {
+    console.error(e);
+    const m = String(e?.message || '');
+    toast(/row-level security|permission/i.test(m) ? "Action refusée : vous n'avez pas les droits nécessaires." : m || 'Échec de l\'enregistrement, réessayez.');
+    await loadAll(); return false;
+  }
+}
+/* Inscription d'un joueur à un championnat : patch = { deck } pour enregistrer, null pour retirer. */
+function setEntry(pid, cid, patch) {
+  if (patch === null) return run(T('entries').delete().eq('champ_id', cid).eq('player_id', pid));
+  if (entry(pid, cid)) return run(T('entries').update({ deck: patch.deck, updated_at: patch.updatedAt === null ? null : nowIso() }).eq('champ_id', cid).eq('player_id', pid));
+  return run(T('entries').insert({ champ_id: cid, player_id: pid, deck: patch.deck || emptyDeck() }));
+}
+const setGrant = (cid, pid, g) => run(T('grants').upsert({ champ_id: cid, player_id: pid, allowance: g.allowance, baseline: g.baseline, reason: g.reason || '', match_id: g.matchId || null, at: nowIso() }));
+const delGrant = (cid, pid) => run(T('grants').delete().eq('champ_id', cid).eq('player_id', pid));
+const delValidation = (cid, pid) => run(T('validations').delete().eq('champ_id', cid).eq('player_id', pid));
+async function deleteChampData(cid) {
+  await run(T('matches').delete().eq('champ_id', cid));
+  await run(T('grants').delete().eq('champ_id', cid));
+  await run(T('validations').delete().eq('champ_id', cid));
+}
+
+function updateSearch() {
+  const box = $('#searchRes'), c = curChamp(); if (!box || !c) return;
+  const q = S.search || ''; const ta = $('#deckText');
+  const deck = ta ? parseDeck(ta.value).deck : emptyDeck();
+  if (keyOf(q).length >= 2 && !DETAILS.map) loadDetails().then(() => { if ($('#searchRes')) updateSearch(); });
+  box.innerHTML = searchResultsHtml(q, c, deck);
+}
+function editDraft(fn) {
+  const ta = $('#deckText'); const c = curChamp(); if (!ta || !c || ta.readOnly) return;
+  const { deck } = parseDeck(ta.value); const msg = fn(deck, FORMATS[c.format]);
+  ta.value = deckToText(deck); S.draft = ta.value; S.draftCid = c.id;
+  updateSummary(); updateSearch(); if (msg) toast(msg);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cardModal').classList.contains('open')) closeCard(); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'cardSearch') { S.search = e.target.value; updateSearch(); }
+  if (e.target.id === 'deckText') { S.draft = e.target.value; S.draftCid = curChamp()?.id; updateSummary(); }
+  const rd = e.target.dataset?.refdeck; const c = curChamp();
+  if (rd && c) {
+    const chk = checkDeck(parseDeck(e.target.value).deck, c.format);
+    const el = document.querySelector(`[data-check="${CSS.escape(rd)}"]`); if (el) el.innerHTML = checkHtml(chk);
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'champSelect') { S.cid = e.target.value; lsSet('mcc-cid', S.cid); S.preview = null; S.editMatch = null; S.openPlayer = null; e.target.blur(); render(true); }
+});
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.pid) return;
+  if (d.open) S.openPlayer = d.dataset.pid; else if (S.openPlayer === d.dataset.pid) S.openPlayer = null;
+}, true);
+window.addEventListener('hashchange', () => render(true));
+
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
+  const fd = Object.fromEntries(new FormData(f)); const kind = f.dataset.form; const c = curChamp();
+  if (kind === 'login') {
+    const btn = f.querySelector('button'); btn.disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email: String(fd.email).trim(), password: fd.pw });
+    btn.disabled = false;
+    if (error) toast(/invalid/i.test(error.message) ? 'E-mail ou mot de passe incorrect.' : /confirm/i.test(error.message) ? 'Confirmez d\'abord votre adresse e-mail (lien reçu par e-mail).' : error.message);
+    return;
+  }
+  if (kind === 'join') {
+    const name = String(fd.name || '').trim().slice(0, 40); if (!name) return;
+    await write(() => run(T('players').insert({ id: S.uid, name })), 'Bienvenue dans la ligue !');
+    return;
+  }
+  if (kind === 'rename') {
+    const name = String(fd.name || '').trim().slice(0, 40); if (!name) return;
+    await write(() => run(T('players').update({ name }).eq('id', S.uid)), 'Pseudo mis à jour.');
+    return;
+  }
+  if (!isRef()) return;
+  if (kind === 'league') await write(() => run(T('config').update({ name: String(fd.name || '').trim() || 'Magic Confrérie Championship' }).eq('id', 1)), 'Nom enregistré.');
+  if (kind === 'champ') {
+    const body = { name: String(fd.name || '').trim(), format: fd.format, season: String(fd.season || '').trim(), deadline: isoOrNull(fd.deadline),
+      status: fd.status || 'active', allow: { win: +fd.win || 0, draw: +fd.draw || 0, loss: +fd.loss || 0 } };
+    if (!body.name) return toast('Donnez un nom au championnat.');
+    if (f.dataset.id) {
+      const ok = await write(() => run(T('championships').update(body).eq('id', f.dataset.id)), 'Championnat mis à jour.');
+      if (ok) { S.editChamp = null; document.activeElement?.blur(); render(true); }
+    } else {
+      let id = null;
+      const ok = await write(async () => { const r = await run(T('championships').insert(body).select('id').single()); id = r.id; }, 'Championnat créé.');
+      if (ok) { S.cid = id; lsSet('mcc-cid', id); f.reset(); document.activeElement?.blur(); render(true); }
+    }
+  }
+  if (!c) return;
+  if (kind === 'add-match') {
+    if (!fd.p1 || !fd.p2 || fd.p1 === fd.p2) return toast('Choisissez deux joueurs différents.');
+    const ok = await write(() => run(T('matches').insert({ champ_id: c.id, p1: fd.p1, p2: fd.p2, date: isoOrNull(fd.date), place: fd.place || '' })), 'Match programmé.');
+    if (ok) f.reset();
+  }
+  if (kind === 'gen') {
+    if (entrants(c.id).length < 2) return toast('Il faut au moins deux inscrits.');
+    S.preview = { ...generatePairs(c.id), date: fd.date, cid: c.id }; render(true);
+  }
+  if (kind === 'result') {
+    const m = S.matches.find(x => x.id === f.dataset.id); if (!m) return;
+    const g1 = +fd.g1, g2 = +fd.g2;
+    if (g1 + g2 > 2) return toast('Un match se joue en 2 manches : total maximum 2.');
+    await write(async () => {
+      await run(T('matches').update({ g1, g2, status: 'played', played_at: nowIso() }).eq('id', m.id));
+      if (fd.grant) {
+        const a = allowOf(c); const out = g1 > g2 ? ['win', 'loss'] : g2 > g1 ? ['loss', 'win'] : ['draw', 'draw'];
+        const lbl = { win: 'victoire', draw: 'égalité', loss: 'défaite' };
+        for (const [i, pid] of [m.p1, m.p2].entries()) {
+          if (!entry(pid, c.id)) continue; const opp = i === 0 ? m.p2 : m.p1;
+          await setGrant(c.id, pid, { allowance: a[out[i]], baseline: deckOf(pid, c.id), reason: `${lbl[out[i]]} contre ${pname(opp)}`, matchId: m.id });
+        }
+      }
+    }, 'Résultat enregistré.');
+  }
+  if (kind === 'edit-match') {
+    const m = S.matches.find(x => x.id === f.dataset.id); if (!m) return;
+    if (fd.p1 === fd.p2) return toast('Choisissez deux joueurs différents.');
+    const g1 = fd.status === 'played' ? +fd.g1 : 0, g2 = fd.status === 'played' ? +fd.g2 : 0;
+    if (g1 + g2 > 2) return toast('Un match se joue en 2 manches : total maximum 2.');
+    const ok = await write(() => run(T('matches').update({ p1: fd.p1, p2: fd.p2, date: isoOrNull(fd.date), place: fd.place || '', status: fd.status, g1, g2 }).eq('id', m.id)), 'Match corrigé.');
+    if (ok) { S.editMatch = null; render(true); }
+  }
+  if (kind === 'ref-rename') {
+    const pid = f.dataset.pid; const name = String(fd.name || '').trim().slice(0, 40); if (!name || !S.players[pid]) return;
+    await write(() => run(T('players').update({ name }).eq('id', pid)), 'Joueur renommé.');
+  }
+  if (kind === 'ref-enter') {
+    const pid = fd.pid; if (!S.players[pid]) return;
+    await write(() => setEntry(pid, c.id, { deck: emptyDeck() }), `${pname(pid)} inscrit au championnat.`);
+  }
+  if (kind === 'ref-deck') {
+    const pid = f.dataset.pid; if (!entry(pid, c.id)) return;
+    const { deck, bad } = parseDeck(fd.deck);
+    const ok = await write(async () => {
+      await setEntry(pid, c.id, { deck });
+      if (fd.rebase) { const g = S.grants[gk(c.id, pid)]; await setGrant(c.id, pid, { allowance: g?.allowance || 0, baseline: deck, reason: g?.reason || 'référence fixée par un arbitre', matchId: g?.matchId }); }
+    }, 'Liste corrigée.' + (bad.length ? ` ${bad.length} ligne(s) ignorée(s).` : ''));
+    if (ok) { document.activeElement?.blur(); render(true); }
+  }
+  if (kind === 'grant') {
+    const pid = f.dataset.pid; const n = Math.max(0, +fd.n || 0);
+    await write(() => setGrant(c.id, pid, { allowance: n, baseline: deckOf(pid, c.id), reason: 'accordé par un arbitre' }), n ? `${n} changement(s) accordé(s).` : 'Liste verrouillée.');
+  }
+});
+
+const armed = new Map();
+document.addEventListener('mousedown', e => { if (e.target.id === 'cardModal') closeCard(); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act; const c = curChamp();
+  if (b.dataset.confirm) {
+    if (!armed.has(b)) {
+      armed.set(b, b.textContent); b.classList.add('arm'); b.textContent = 'Confirmer ?';
+      setTimeout(() => { if (armed.has(b)) { b.classList.remove('arm'); b.textContent = armed.get(b); armed.delete(b); } }, 4000);
+      return;
+    }
+    armed.delete(b);
+  }
+  if (act === 'logout') { await sb.auth.signOut(); return; }
+  if (act === 'enter-champ' && c) await write(() => setEntry(S.uid, c.id, { deck: emptyDeck() }), `Inscrit à ${c.name} !`);
+  if (act === 'save-deck' && c) {
+    const { deck } = parseDeck($('#deckText').value); const mode = deckMode(S.uid, c); const chk = checkDeck(deck, c.format);
+    if (mode.mode === 'locked') return toast('Votre liste est verrouillée.');
+    if (mode.mode === 'limited') {
+      if (!chk.ok) return toast('La liste doit respecter le format pour être enregistrée.');
+      if (diffDeck(mode.baseline, deck).count > mode.allowance) return toast('Trop de changements.');
+    }
+    const ok = await write(() => setEntry(S.uid, c.id, { deck }), 'Deck liste enregistrée.');
+    if (ok) { S.draft = null; document.activeElement?.blur(); render(true); }
+  }
+  if (act === 'reset-draft') { S.draft = null; render(true); }
+  if (act === 'card') { e.preventDefault(); openCard(b.dataset.name); return; }
+  if (act === 'close-card') { closeCard(); return; }
+  if (act === 'card-lang') { modalLangText = (modalLangText ?? LANG) === 'fr' ? 'en' : 'fr'; renderCard(b.dataset.name); return; }
+  if (act === 'lang') { LANG = b.dataset.lang; lsSet('mcc-lang', LANG); const c2 = curChamp(); if (c2 && entry(S.uid, c2.id) && S.draft != null) { S.draft = deckToText(parseDeck(S.draft).deck); } render(true); return; }
+  if (act === 'add-card') {
+    const name = b.dataset.name, zone = b.dataset.zone;
+    editDraft((deck, F) => {
+      const list = deck[zone]; const cur = list.find(x => keyOf(x.n) === keyOf(name));
+      if (F.kind === 'commander' && zone !== 'side') {
+        const already = [...deck.cmd, ...deck.main].find(x => keyOf(x.n) === keyOf(name));
+        if (already && !isBasic(name) && !anyNumber(name)) return `${dn(name)} est déjà dans le deck (1 exemplaire en Commander).`;
+      }
+      if (cur) cur.q++; else list.push({ n: name, q: 1 });
+      return `+1 ${dn(name)} (${ZONE_LABEL[zone]})`;
+    });
+    return;
+  }
+  if (act === 'rem-card') {
+    const name = b.dataset.name;
+    editDraft(deck => {
+      for (const zone of ['main', 'side', 'cmd']) { const l = deck[zone]; const i = l.findIndex(x => keyOf(x.n) === keyOf(name));
+        if (i >= 0) { if (--l[i].q <= 0) l.splice(i, 1); return `−1 ${dn(name)} (${ZONE_LABEL[zone]})`; } }
+    });
+    return;
+  }
+  if (!isRef()) return;
+  if (act === 'toggle-ref' && S.isOwner) { await write(() => run(T('players').update({ is_referee: b.checked }).eq('id', b.dataset.pid)), b.checked ? 'Arbitre nommé.' : 'Rôle d\'arbitre retiré.'); return; }
+  if (act === 'select-champ') { S.cid = b.dataset.id; lsSet('mcc-cid', S.cid); render(true); }
+  if (act === 'edit-champ') { S.editChamp = b.dataset.id; render(true); }
+  if (act === 'cancel-champ') { S.editChamp = null; render(true); }
+  if (act === 'wipe-champ') await write(() => deleteChampData(b.dataset.id), 'Matchs, résultats, autorisations et vérifications effacés.');
+  if (act === 'del-champ') {
+    const cid = b.dataset.id;
+    const ok = await write(() => run(T('championships').delete().eq('id', cid)), 'Championnat supprimé.');
+    if (ok && S.cid === cid) { S.cid = null; lsSet('mcc-cid', null); render(true); }
+  }
+  if (act === 'confirm-gen' && S.preview && c) {
+    const { pairs, date } = S.preview; S.preview = null;
+    await write(() => run(T('matches').insert(pairs.map(([p1, p2]) => ({ champ_id: c.id, p1, p2, date: isoOrNull(date), place: '' })))), `${pairs.length} match(s) programmé(s).`);
+    render(true);
+  }
+  if (act === 'cancel-gen') { S.preview = null; render(true); }
+  if (act === 'edit-match') { S.editMatch = b.dataset.id; render(true); }
+  if (act === 'cancel-edit') { S.editMatch = null; render(true); }
+  if (act === 'del-match') { if (S.editMatch === b.dataset.id) S.editMatch = null; await write(() => run(T('matches').delete().eq('id', b.dataset.id)), 'Match supprimé.'); }
+  if (act === 'reset-result') {
+    const id = b.dataset.id;
+    const ok = await write(async () => {
+      await run(T('matches').update({ status: 'scheduled', g1: 0, g2: 0, played_at: null }).eq('id', id));
+      await run(T('grants').delete().eq('match_id', id));
+    }, 'Résultat effacé et changements associés retirés.');
+    if (ok) { S.editMatch = null; render(true); }
+  }
+  if (!c) return;
+  const pid = b.dataset.pid;
+  if (act === 'validate') await write(() => run(T('validations').upsert({ champ_id: c.id, player_id: pid, hash: deckHash(deckOf(pid, c.id)), at: nowIso(), by: S.uid })), 'Deck marqué comme vérifié.');
+  if (act === 'unvalidate') await write(() => delValidation(c.id, pid), 'Vérification retirée.');
+  if (act === 'del-grant') await write(() => delGrant(c.id, pid), 'Autorisation supprimée.');
+  if (act === 'leave-champ' || act === 'del-player') {
+    const withMatches = document.querySelector(`[data-delm="${CSS.escape(pid)}"]`)?.checked; const name = pname(pid);
+    await write(async () => {
+      if (withMatches) {
+        const ids = (act === 'del-player' ? S.matches : champMatches(c.id)).filter(m => m.p1 === pid || m.p2 === pid).map(m => m.id);
+        if (ids.length) await run(T('matches').delete().in('id', ids));
+      }
+      if (act === 'del-player') await run(T('players').delete().eq('id', pid));
+      else { await delGrant(c.id, pid); await delValidation(c.id, pid); await setEntry(pid, c.id, null); }
+    }, act === 'del-player' ? `${name} a été retiré de la ligue.` : `${name} a été retiré du championnat.`);
+    if (S.openPlayer === pid) S.openPlayer = null;
+  }
+});
+
+/* ================= Démarrage : session du site Imaginarium ================= */
+let subscribed = false;
+async function startSession(uid) {
+  S.uid = uid; S.authChecked = true; S.loaded = {};
+  if (!uid) { S.isOwner = false; render(true); return; }
+  try {
+    const prof = await run(sb.from('profiles').select('pseudo,is_mj').eq('id', uid).maybeSingle());
+    S.isOwner = !!prof?.is_mj; S.sitePseudo = prof?.pseudo || '';
+  } catch (e) { S.isOwner = false; }
+  await loadAll();
+  if (!subscribed) {
+    subscribed = true;
+    const ch = sb.channel('mtg-ligue');
+    for (const t of ['players', 'config', 'championships', 'entries', 'matches', 'grants', 'validations'])
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'mtg_' + t }, reloadSoon);
+    ch.subscribe();
+  }
+}
+render(true); loadCards();
+let lastUid;
+sb.auth.onAuthStateChange((ev, session) => {
+  const uid = session?.user?.id || null;
+  if (uid !== lastUid || !S.authChecked) { lastUid = uid; setTimeout(() => startSession(uid), 0); }
+});
+setInterval(() => { if (!document.hidden && S.uid) loadAll(); }, 120000);
+</script>
+</body>
+</html>
