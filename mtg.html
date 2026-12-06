@@ -118,7 +118,7 @@ code{background:#0e1017;padding:1px 5px;border-radius:4px;font-size:.85em}
 .champsel select{width:auto;max-width:320px;padding:4px 8px;font-size:.85rem;background:#12151e}
 .fmt{display:inline-block;padding:1px 8px;border-radius:6px;font-size:.72rem;font-weight:700;letter-spacing:.03em;border:1px solid}
 .fmt-standard{color:#7fc4f0;border-color:#3d6f91}.fmt-pioneer{color:#f0a37f;border-color:#91553d}
-.fmt-modern{color:#c29ff0;border-color:#6a4d91}.fmt-commander3{color:#8fe0a8;border-color:#3d9157}
+.fmt-modern{color:#c29ff0;border-color:#6a4d91}.fmt-commander3{color:#8fe0a8;border-color:#3d9157}.fmt-commander_precon{color:#f0d98f;border-color:#91803d}
 .cards .flag{font-size:.72rem;font-weight:700;margin-left:6px;padding:0 5px;border-radius:4px}
 .flag.b{color:#fff;background:var(--bad)}.flag.n{color:var(--bad);border:1px solid var(--bad)}
 .flag.u{color:var(--warn);border:1px solid var(--warn)}.flag.gc{color:#1b1407;background:var(--gold)}
@@ -203,9 +203,13 @@ const FORMATS = {
   standard:   { label: 'Standard',              idx: 0, kind: 'constructed' },
   pioneer:    { label: 'Pioneer',               idx: 1, kind: 'constructed' },
   modern:     { label: 'Modern',                idx: 2, kind: 'constructed' },
-  commander3: { label: 'Commander · Bracket 3', idx: 3, kind: 'commander', maxGC: 3 }
+  commander3: { label: 'Commander · Bracket 3', idx: 3, kind: 'commander', maxGC: 3 },
+  commander_precon: { label: 'Commander · Pré-construit', idx: 3, kind: 'commander', precon: true }
 };
 const fmtBadge = f => `<span class="fmt fmt-${esc(f)}">${esc(FORMATS[f]?.label || f)}</span>`;
+const RULES = { official: 'Règles officielles', league: 'Règles spéciales ligue' };
+const PRECON_NOTE = 'Le deck doit être un deck Commander pré-construit officiel, tel qu\'il est vendu (contrôle arbitre).';
+const formatNotes = F => F.maxGC ? `<b>Bracket 3</b> — à vérifier par l'arbitre : ${BRACKET3_NOTES.map(esc).join(' ')}` : F.precon ? `<b>Pré-construit</b> — ${esc(PRECON_NOTE)}` : '';
 const BRACKET3_NOTES = [
   'Pas de destruction massive de terrains (mass land denial).',
   'Pas d\'enchaînement de tours supplémentaires (extra turns en boucle).',
@@ -378,7 +382,7 @@ function deckToText(d) {
 }
 const emptyDeck = () => ({ cmd: [], main: [], side: [] });
 /* Contrôle complet d'une liste selon le format. issues : nom -> {type, label} pour l'affichage carte par carte. */
-function checkDeck(d, format) {
+function checkDeck(d, format, rules = 'official') {
   const F = FORMATS[format] || FORMATS.standard; const errors = [], warns = [], issues = new Map();
   const cmd = total(d?.cmd), main = total(d?.main), side = total(d?.side);
   const all = [...(d?.cmd || []), ...(d?.main || []), ...(d?.side || [])];
@@ -400,7 +404,7 @@ function checkDeck(d, format) {
   const copies = new Map();
   for (const c of all) { if (isBasic(c.n) || anyNumber(c.n)) continue; const k = keyOf(c.n); const e = copies.get(k) || { n: c.n, q: 0 }; e.q += c.q; copies.set(k, e); }
   if (F.kind === 'constructed') {
-    if (main !== 60) errors.push(`Le deck principal doit contenir exactement 60 cartes (actuellement ${main}).`);
+    if (rules === 'league' ? main !== 60 : main < 60) errors.push(rules === 'league' ? `Le deck principal doit contenir exactement 60 cartes (actuellement ${main}).` : `Le deck principal doit contenir au moins 60 cartes (actuellement ${main}).`);
     if (side > 15) errors.push(`La réserve ne peut pas dépasser 15 cartes (actuellement ${side}).`);
     if (cmd) errors.push('Pas de section « Commander » dans ce format : déplacez ces cartes dans le deck.');
     for (const e of copies.values()) if (e.q > 4) errors.push(`${dn(e.n)} : ${e.q} exemplaires (maximum 4, deck + réserve).`);
@@ -421,14 +425,15 @@ function checkDeck(d, format) {
         if (out.length) { errors.push(`${dn(c.n)} sort de l'identité couleur du commandant (${out.join('')}).`); mark(c.n, 'ci', 'HORS IDENTITÉ'); }
       }
     }
-    if (CARDS.ready) {
+    if (CARDS.ready && F.maxGC) {
       const gcs = all.filter(c => cardInfo(c.n)?.f & 1).map(c => c.n);
       gcs.forEach(n => mark(n, 'gc', 'GAME CHANGER'));
       if (gcs.length > F.maxGC) errors.push(`${gcs.length} Game Changers (maximum ${F.maxGC} en Bracket 3) : ${gcs.join(', ')}.`);
     }
   }
-  const gcCount = F.kind === 'commander' && CARDS.ready ? all.filter(c => cardInfo(c.n)?.f & 1).length : null;
-  return { ok: errors.length === 0, errors, warns, issues, cmd, main, side, gcCount, F };
+  if (F.precon && !String(d?.precon || '').trim()) warns.push('Indiquez le nom du deck pré-construit.');
+  const gcCount = F.maxGC && CARDS.ready ? all.filter(c => cardInfo(c.n)?.f & 1).length : null;
+  return { ok: errors.length === 0, errors, warns, issues, cmd, main, side, gcCount, F, rules };
 }
 function deckHash(d) {
   const z = a => (a || []).map(c => [keyOf(c.n), c.q]).sort((x, y) => x[0] < y[0] ? -1 : 1);
@@ -475,6 +480,7 @@ const entrants = cid => Object.keys(S.players).filter(pid => entry(pid, cid)).so
 const champMatches = cid => S.matches.filter(m => m.cid === cid);
 const beforeDeadline = c => { const d = c?.deadline ? new Date(c.deadline) : null; return !d || Date.now() < d.getTime(); };
 function deckMode(pid, c) {
+  if (c.rules !== 'league') return { mode: 'free' };
   if (beforeDeadline(c)) return { mode: 'free' };
   const g = S.grants[gk(c.id, pid)];
   if (g && g.allowance > 0 && g.baseline) return { mode: 'limited', allowance: g.allowance, baseline: g.baseline, reason: g.reason };
@@ -566,6 +572,7 @@ function cardsBanner() {
   return '';
 }
 function deadlineBanner(c) {
+  if (c.rules !== 'league') return `<div class="banner">${RULES.official} : vous pouvez modifier votre deck liste quand vous le souhaitez. L'arbitre la vérifie avant chaque match.</div>`;
   if (!c.deadline) return `<div class="banner">Aucune date limite d'enregistrement fixée pour ce championnat : les deck listes sont modifiables librement.</div>`;
   return beforeDeadline(c)
     ? `<div class="banner ok">Enregistrement des deck listes ouvert jusqu'au <b>${fmtDate(c.deadline)}</b>. Modifications libres jusque-là.</div>`
@@ -619,7 +626,7 @@ function cardList(arr, chk, one) {
     return `<div><span class="q">${c.q}</span>${cardLink(c.n)}${is ? `<span class="flag ${is.type}">${is.label}</span>` : ''}</div>`; }).join('')}</div>`;
 }
 function deckBadges(pid, c) {
-  const chk = checkDeck(deckOf(pid, c.id), c.format);
+  const chk = checkDeck(deckOf(pid, c.id), c.format, c.rules);
   let b = chk.ok ? '<span class="badge ok">Conforme</span>' : '<span class="badge bad">Non conforme</span>';
   if (chk.gcCount != null) b += ` <span class="badge ${chk.gcCount > 3 ? 'bad' : 'gold'}">${chk.gcCount} GC</span>`;
   b += isValidated(pid, c.id) ? ' <span class="badge ok">✓ Vérifié par un arbitre</span>' : ' <span class="badge warn">À vérifier</span>';
@@ -627,7 +634,7 @@ function deckBadges(pid, c) {
 }
 function deckBody(d, chk, c, extra = '') {
   const isCmd = FORMATS[c.format]?.kind === 'commander';
-  return `<div>${isCmd ? `<h3>Commandant</h3>${cardList(d.cmd, chk, true)}<h3 style="margin-top:10px">Deck (${chk.main})</h3>` : `<h3>Deck principal (${chk.main})</h3>`}${cardList(d.main, chk)}</div>
+  return `<div>${d.precon ? `<p class="small"><span class="badge gold">Pré-construit</span> ${esc(d.precon)}</p>` : ''}${isCmd ? `<h3>Commandant</h3>${cardList(d.cmd, chk, true)}<h3 style="margin-top:10px">Deck (${chk.main})</h3>` : `<h3>Deck principal (${chk.main})</h3>`}${cardList(d.main, chk)}</div>
     <div>${isCmd ? '' : `<h3>Réserve (${chk.side})</h3>${cardList(d.side, chk, true)}`}${extra}</div>`;
 }
 function viewDecks() {
@@ -636,7 +643,7 @@ function viewDecks() {
   let h = statusBanners() + cardsBanner() + `<h2>Deck listes — ${esc(c.name)} ${fmtBadge(c.format)}</h2>`;
   if (!ids.length) return h + `<div class="panel empty">Aucun joueur inscrit à ce championnat.</div>`;
   for (const pid of ids) {
-    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format); const isCmd = chk.F.kind === 'commander';
+    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format, c.rules); const isCmd = chk.F.kind === 'commander';
     h += `<details class="deck"><summary><span class="nm">${esc(pname(pid))}${pid === S.uid ? ' <span class="badge gold">Vous</span>' : ''}${isCmd && d.cmd?.length ? ` <span class="muted small">· ${esc(d.cmd.map(x => x.n).join(' & '))}</span>` : ''}</span>
       <span class="muted small">${isCmd ? (chk.cmd + chk.main) + ' cartes' : chk.main + ' + ' + chk.side}</span> ${deckBadges(pid, c)}</summary>
       <div class="body">${deckBody(d, chk, c, `<p class="muted small" style="margin-top:12px">Mis à jour : ${fmtDate(entry(pid, c.id)?.updatedAt)}</p>`)}</div></details>`;
@@ -671,6 +678,7 @@ function viewMyDeck() {
   h += `<div class="grid2">
     <div class="panel"><h2>Ma deck liste ${fmtBadge(c.format)}</h2>
       <p class="muted small" style="margin-top:-6px">${help}</p>
+      ${FORMATS[c.format]?.precon ? `<div class="field"><label>Nom du deck pré-construit (ex. « Gobelins à gogo », Fondations Jumpstart)</label><input id="preconName" maxlength="80" value="${esc(S.draftPrecon ?? e.deck.precon ?? '')}" ${mode.mode === 'locked' ? 'readonly' : ''}></div>` : ''}
       <textarea id="deckText" spellcheck="false" ${mode.mode === 'locked' ? 'readonly' : ''} placeholder="${ph}">${esc(text)}</textarea>
       <div class="row" style="margin-top:12px">
         <button class="primary" data-act="save-deck" id="saveBtn" ${mode.mode === 'locked' ? 'disabled' : ''}>Enregistrer ma deck liste</button>
@@ -681,15 +689,15 @@ function viewMyDeck() {
         <form data-form="rename" class="row"><div class="field" style="margin:0"><label>Pseudo</label><input name="name" maxlength="40" value="${esc(me.name)}"></div><button>Renommer</button></form></div></div></div>`;
   return h;
 }
-function summaryHtml(deck, bad, format, mode) {
-  const chk = checkDeck(deck, format); const isCmd = chk.F.kind === 'commander';
+function summaryHtml(deck, bad, format, mode, rules) {
+  const chk = checkDeck(deck, format, rules); const isCmd = chk.F.kind === 'commander';
   let h = '<div class="counts">';
   if (isCmd) {
     h += `<div class="count"><span class="muted small">Total</span><b style="color:${chk.cmd + chk.main === 100 ? 'var(--ok)' : 'var(--warn)'}">${chk.cmd + chk.main} / 100</b></div>
       <div class="count"><span class="muted small">Commandant</span><b style="color:${chk.cmd >= 1 && chk.cmd <= 2 ? 'var(--ok)' : 'var(--warn)'}">${chk.cmd}</b></div>`;
     if (chk.gcCount != null) h += `<div class="count"><span class="muted small">Game Changers</span><b style="color:${chk.gcCount <= 3 ? 'var(--ok)' : 'var(--bad)'}">${chk.gcCount} / 3</b></div>`;
   } else {
-    h += `<div class="count"><span class="muted small">Deck principal</span><b style="color:${chk.main === 60 ? 'var(--ok)' : 'var(--warn)'}">${chk.main} / 60</b></div>
+    h += `<div class="count"><span class="muted small">Deck principal</span><b style="color:${(chk.rules === 'league' ? chk.main === 60 : chk.main >= 60) ? 'var(--ok)' : 'var(--warn)'}">${chk.main} / ${chk.rules === 'league' ? '' : 'min. '}60</b></div>
       <div class="count"><span class="muted small">Réserve</span><b style="color:${chk.side <= 15 ? 'var(--ok)' : 'var(--bad)'}">${chk.side} / 15</b></div>`;
   }
   h += '</div>';
@@ -704,15 +712,16 @@ function summaryHtml(deck, bad, format, mode) {
     if (over) h += `<p class="small" style="color:var(--bad)">Vous dépassez le nombre de changements autorisés.</p>`;
     canSave = !over && chk.ok;
   }
-  if (mode.mode === 'free' && !chk.ok) h += `<p class="hint">Vous pouvez enregistrer une liste incomplète tant que la date limite n'est pas passée.</p>`;
-  if (isCmd) h += `<p class="hint"><b>Bracket 3</b> — à vérifier par l'arbitre : ${BRACKET3_NOTES.map(esc).join(' ')}</p>`;
+  if (mode.mode === 'free' && !chk.ok) h += `<p class="hint">Vous pouvez enregistrer une liste incomplète${rules === 'league' ? ' tant que la date limite n\'est pas passée' : ''} ; l'arbitre vérifie la liste avant chaque match.</p>`;
+  if (formatNotes(chk.F)) h += `<p class="hint">${formatNotes(chk.F)}</p>`;
   if (CARDS.ready) h += `<p class="hint">Base de cartes Scryfall du ${fmtDate(CARDS.updated, false)}.</p>`;
   return { html: h, canSave };
 }
 function updateSummary() {
   const box = $('#deckSummary'), ta = $('#deckText'); const c = curChamp(); if (!box || !ta || !c) return;
   const { deck, bad } = parseDeck(ta.value);
-  const r = summaryHtml(deck, bad, c.format, deckMode(S.uid, c)); box.innerHTML = r.html;
+  deck.precon = ($('#preconName')?.value || '').trim();
+  const r = summaryHtml(deck, bad, c.format, deckMode(S.uid, c), c.rules); box.innerHTML = r.html;
   const b = $('#saveBtn'); if (b) b.disabled = !r.canSave;
 }
 function diffHtml(d) {
@@ -750,7 +759,7 @@ function refMatches(c) {
     <form data-form="gen"><div class="field"><label>Date et heure</label><input type="datetime-local" name="date" required></div>
     <button>Proposer des appariements</button></form>${previewHtml(c)}</div></div></div>`;
   const ms = champMatches(c.id).sort((x, y) => String(x.date).localeCompare(String(y.date)));
-  h += `<div class="panel"><h2>Matchs et résultats</h2><p class="muted small" style="margin-top:-6px">Saisissez les manches gagnées (2 manches). « Valider le résultat » accorde à chaque joueur ${a.win} / ${a.draw} / ${a.loss} changements selon son résultat. « Modifier » permet de tout corriger.</p>`;
+  h += `<div class="panel"><h2>Matchs et résultats</h2><p class="muted small" style="margin-top:-6px">Saisissez les manches gagnées (2 manches).${c.rules === 'league' ? ` « Valider le résultat » accorde à chaque joueur ${a.win} / ${a.draw} / ${a.loss} changements selon son résultat.` : ''} « Modifier » permet de tout corriger.</p>`;
   if (!ms.length) h += `<div class="empty">Aucun match programmé.</div>`;
   const opt = v => [0, 1, 2].map(n => `<option ${+v === n ? 'selected' : ''}>${n}</option>`).join('');
   const ghostOpt = pid => entry(pid, c.id) ? '' : `<option value="${esc(pid)}" selected>${esc(pname(pid))}</option>`;
@@ -772,7 +781,7 @@ function refMatches(c) {
     h += `<form class="match" data-form="result" data-id="${esc(m.id)}"><div class="when">${fmtDate(m.date)}</div>
       <div class="vs">${esc(pname(m.p1))} <span class="muted">vs</span> ${esc(pname(m.p2))} ${m.status === 'played' ? '<span class="badge ok">Joué</span>' : ''}${m.place ? ` <span class="muted small">· ${esc(m.place)}</span>` : ''}</div>
       <div class="scoresel"><select name="g1">${opt(m.g1)}</select>–<select name="g2">${opt(m.g2)}</select></div>
-      <label class="chk"><input type="checkbox" name="grant" ${m.status === 'played' ? '' : 'checked'}> Autoriser les changements</label>
+      ${c.rules === 'league' ? `<label class="chk"><input type="checkbox" name="grant" ${m.status === 'played' ? '' : 'checked'}> Autoriser les changements</label>` : ''}
       <button class="sm primary">${m.status === 'played' ? 'Corriger' : 'Valider le résultat'}</button>
       <button type="button" class="sm" data-act="edit-match" data-id="${esc(m.id)}">Modifier</button>
       ${confirmBtn('del-match', 'Supprimer', `data-id="${esc(m.id)}"`)}</form>`;
@@ -811,7 +820,7 @@ function refPlayers(c) {
   if (!ids.length) return h + `<div class="empty">Aucun joueur inscrit à ce championnat.</div></div>`;
   h += `</div>`;
   for (const pid of ids) {
-    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format); const key = gk(c.id, pid);
+    const d = deckOf(pid, c.id); const chk = checkDeck(d, c.format, c.rules); const key = gk(c.id, pid);
     const g = S.grants[key]; const mode = deckMode(pid, c); const v = S.validations[key];
     const diff = g?.baseline ? diffDeck(g.baseline, d) : null;
     const nM = champMatches(c.id).filter(m => m.p1 === pid || m.p2 === pid).length;
@@ -820,7 +829,7 @@ function refPlayers(c) {
       <div class="body"><div>
         <form data-form="ref-deck" data-pid="${esc(pid)}"><h3>Deck liste</h3>
           <textarea name="deck" data-refdeck="${esc(pid)}" spellcheck="false" style="min-height:300px">${esc(deckToText(d))}</textarea>
-          <label class="chk" style="margin-top:8px"><input type="checkbox" name="rebase"> Prendre cette liste comme nouvelle référence pour les changements</label>
+          ${c.rules === 'league' ? '<label class="chk" style="margin-top:8px"><input type="checkbox" name="rebase"> Prendre cette liste comme nouvelle référence pour les changements</label>' : ''}
           <div class="row" style="margin-top:8px"><button class="sm primary">Enregistrer la liste</button></div>
           <p class="hint">Correction arbitre : aucune limite de changements ne s'applique.</p></form>
         <div data-check="${esc(pid)}">${checkHtml(chk)}</div>
@@ -834,12 +843,12 @@ function refPlayers(c) {
         ${v ? `<p class="small">${isValidated(pid, c.id) ? '✓ Liste actuelle vérifiée' : '<span style="color:var(--warn)">La liste a changé depuis la vérification</span>'} (${fmtDate(v.at)})</p>` : '<p class="muted small">Jamais vérifiée.</p>'}
         <div class="row"><button class="sm primary" data-act="validate" data-pid="${esc(pid)}" ${isValidated(pid, c.id) ? 'disabled' : ''}>${isValidated(pid, c.id) ? '✓ Vérifié' : 'Marquer comme vérifié'}</button>
         ${v ? confirmBtn('unvalidate', 'Retirer la vérification', `data-pid="${esc(pid)}"`) : ''}</div>
-        <h3 style="margin-top:14px">Changements autorisés</h3>
+        ${c.rules === 'league' ? `<h3 style="margin-top:14px">Changements autorisés</h3>
         ${g ? `<p class="small">${g.allowance} carte(s)${g.reason ? ' · ' + esc(g.reason) : ''} · ${fmtDate(g.at)}</p>` : '<p class="muted small">Aucune autorisation en cours.</p>'}
         ${diff ? `<p class="small">Changements utilisés : <b>${diff.count}</b>${g.allowance ? ' / ' + g.allowance : ''}</p>${diffHtml(diff)}` : ''}
         <form class="row" data-form="grant" data-pid="${esc(pid)}" style="margin-top:8px"><div class="field" style="margin:0;max-width:110px"><label>Cartes</label><input type="number" name="n" min="0" max="100" value="${g?.allowance ?? 0}"></div><button class="sm">Accorder</button>
         ${g ? confirmBtn('del-grant', 'Supprimer l\'autorisation', `data-pid="${esc(pid)}"`) : ''}</form>
-        <p class="hint">« Accorder » prend la liste actuelle comme référence. 0 verrouille la liste.</p>
+        <p class="hint">« Accorder » prend la liste actuelle comme référence. 0 verrouille la liste.</p>` : ''}
         <h3 style="margin-top:14px;color:var(--bad)">Retirer / supprimer</h3>
         <label class="chk"><input type="checkbox" data-delm="${esc(pid)}"> Supprimer aussi ses ${nM} match(s) de ce championnat</label>
         <p class="hint">Sans cette case, ses matchs joués restent comptés pour ses adversaires.</p>
@@ -851,23 +860,27 @@ function refPlayers(c) {
 function checkHtml(chk) {
   let h = chk.ok ? `<p class="badge ok">Format ${esc(chk.F.label)} respecté</p>` : `<ul class="issues">${chk.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>`;
   if (chk.warns.length) h += `<ul class="warns small">${chk.warns.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`;
-  if (chk.F.kind === 'commander') h += `<p class="hint"><b>Bracket 3</b> — à vérifier : ${BRACKET3_NOTES.map(esc).join(' ')}</p>`;
+  if (formatNotes(chk.F)) h += `<p class="hint">${formatNotes(chk.F)}</p>`;
   return h;
 }
 
 /* -- Championnats -- */
 function champForm(c) {
-  const a = allowOf(c); const isNew = !c;
+  const a = allowOf(c); const isNew = !c; const league = c?.rules === 'league';
   return `<form data-form="champ" ${c ? `data-id="${esc(c.id)}"` : ''}>
     <div class="row"><div class="field"><label>Nom du championnat</label><input name="name" required value="${esc(c?.name || '')}" placeholder="ex. Ligue Modern"></div>
     <div class="field"><label>Format</label><select name="format">${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}" ${c?.format === k ? 'selected' : ''}>${f.label}</option>`).join('')}</select></div>
     <div class="field" style="max-width:150px"><label>Saison</label><input name="season" value="${esc(c?.season || '')}" placeholder="2026-2027"></div></div>
-    <div class="row"><div class="field"><label>Date limite d'enregistrement des deck listes</label><input type="datetime-local" name="deadline" value="${esc(toLocalInput(c?.deadline))}"></div>
+    <div class="row"><div class="field"><label>Règles</label><select name="rules" data-rules-select>
+      <option value="official" ${league ? '' : 'selected'}>${RULES.official} — liste modifiable librement</option>
+      <option value="league" ${league ? 'selected' : ''}>${RULES.league} — date limite puis changements limités</option></select></div>
     <div class="field" style="max-width:180px"><label>Statut</label><select name="status"><option value="active" ${c?.status !== 'archived' ? 'selected' : ''}>En cours</option><option value="archived" ${c?.status === 'archived' ? 'selected' : ''}>Archivé</option></select></div></div>
-    <label>Cartes modifiables après un match</label>
-    <div class="row"><div class="field"><label>Victoire</label><input type="number" min="0" max="100" name="win" value="${a.win}"></div>
-    <div class="field"><label>Égalité</label><input type="number" min="0" max="100" name="draw" value="${a.draw}"></div>
-    <div class="field"><label>Défaite</label><input type="number" min="0" max="100" name="loss" value="${a.loss}"></div></div>
+    <div class="league-only" style="${league ? '' : 'display:none'}">
+      <div class="field"><label>Date limite d'enregistrement des deck listes</label><input type="datetime-local" name="deadline" value="${esc(toLocalInput(c?.deadline))}"></div>
+      <label>Cartes modifiables après un match</label>
+      <div class="row"><div class="field"><label>Victoire</label><input type="number" min="0" max="100" name="win" value="${a.win}"></div>
+      <div class="field"><label>Égalité</label><input type="number" min="0" max="100" name="draw" value="${a.draw}"></div>
+      <div class="field"><label>Défaite</label><input type="number" min="0" max="100" name="loss" value="${a.loss}"></div></div></div>
     <div class="row"><button class="primary sm">${isNew ? 'Créer le championnat' : 'Enregistrer'}</button>${isNew ? '' : '<button type="button" class="sm" data-act="cancel-champ">Fermer</button>'}</div></form>`;
 }
 function refChamps() {
@@ -879,7 +892,7 @@ function refChamps() {
     h += `<div class="champ-card ${cur && cur.id === c.id ? 'cur' : ''}">`;
     if (S.editChamp === c.id) { h += `<h3>Modifier ${esc(c.name)}</h3>` + champForm(c); }
     else h += `<div class="row" style="align-items:center"><div style="flex:1;min-width:220px"><b>${esc(c.name)}</b> ${fmtBadge(c.format)} ${c.season ? `<span class="muted small">${esc(c.season)}</span>` : ''} ${c.status === 'archived' ? '<span class="badge">Archivé</span>' : ''}
-        <div class="muted small">${nP} inscrit(s) · ${nM} match(s) · date limite : ${c.deadline ? fmtDate(c.deadline) : 'aucune'}</div></div>
+        <div class="muted small">${RULES[c.rules] || RULES.official} · ${nP} inscrit(s) · ${nM} match(s)${c.rules === 'league' ? ' · date limite : ' + (c.deadline ? fmtDate(c.deadline) : 'aucune') : ''}</div></div>
         <button class="sm" data-act="select-champ" data-id="${esc(c.id)}" ${cur && cur.id === c.id ? 'disabled' : ''}>${cur && cur.id === c.id ? 'Affiché' : 'Afficher'}</button>
         <button class="sm" data-act="edit-champ" data-id="${esc(c.id)}">Modifier</button>
         ${confirmBtn('wipe-champ', 'Effacer matchs et résultats', `data-id="${esc(c.id)}"`)}
@@ -888,8 +901,10 @@ function refChamps() {
   }
   h += `</div><div class="panel"><h2>Nouveau championnat</h2>${champForm(null)}</div>`;
   h += `<div class="panel"><h3>Règles appliquées par format</h3><ul class="small" style="margin:0;padding-left:18px">
-    <li><b>Standard, Pioneer, Modern</b> : 60 cartes exactement, réserve de 15 maximum, 4 exemplaires maximum (hors terrains de base), aucune carte bannie ou non légale dans le format.</li>
+    <li><b>Standard, Pioneer, Modern</b> (règles officielles) : 60 cartes minimum, réserve de 15 maximum, 4 exemplaires maximum (hors terrains de base), aucune carte bannie ou non légale dans le format. Liste modifiable à tout moment, vérifiée par l'arbitre avant chaque match.</li>
     <li><b>Commander · Bracket 3</b> : 100 cartes commandant compris, 1 exemplaire par carte (hors terrains de base), pas de réserve, commandant légendaire, identité couleur respectée, aucune carte bannie, 3 Game Changers maximum. ${BRACKET3_NOTES.map(esc).join(' ')} (contrôle arbitre).</li>
+    <li><b>Commander · Pré-construit</b> : mêmes règles de construction Commander (100 cartes, singleton, identité couleur, aucune carte bannie), sans limite de Game Changers. ${esc(PRECON_NOTE)} Le joueur indique le nom de son deck.</li>
+    <li><b>${RULES.league}</b> (à choisir pour un tournoi spécial) : 60 cartes exactement ; listes libres jusqu'à la date limite, puis verrouillées ; après chaque match, l'arbitre accorde des changements selon le résultat (par défaut 3 victoire / 5 égalité / 10 défaite).</li>
     <li>Match en 2 manches pour tous les formats : victoire 3 pts, égalité 1, défaite 0.</li></ul></div>`;
   return h;
 }
@@ -928,7 +943,7 @@ async function loadAll() {
       run(T('config').select('*').eq('id', 1).maybeSingle()), run(T('championships').select('*')), run(T('players').select('*')),
       run(T('entries').select('*')), run(T('matches').select('*')), run(T('grants').select('*')), run(T('validations').select('*'))]);
     S.config = cfg || {};
-    S.champs = Object.fromEntries(champs.map(c => [c.id, { name: c.name, format: c.format, season: c.season, deadline: c.deadline, status: c.status, allow: c.allow, createdAt: c.created_at }]));
+    S.champs = Object.fromEntries(champs.map(c => [c.id, { name: c.name, format: c.format, season: c.season, deadline: c.deadline, status: c.status, allow: c.allow, rules: c.rules || 'official', createdAt: c.created_at }]));
     const P = Object.fromEntries(players.map(p => [p.id, { name: p.name, is_referee: p.is_referee, joinedAt: p.created_at, entries: {} }]));
     for (const e of entries) if (P[e.player_id]) P[e.player_id].entries[e.champ_id] = { deck: { ...emptyDeck(), ...e.deck }, joinedAt: e.joined_at, updatedAt: e.updated_at };
     S.players = P;
@@ -981,14 +996,16 @@ function editDraft(fn) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cardModal').classList.contains('open')) closeCard(); });
 document.addEventListener('input', e => {
   if (e.target.id === 'cardSearch') { S.search = e.target.value; updateSearch(); }
+  if (e.target.id === 'preconName') { S.draftPrecon = e.target.value; updateSummary(); }
   if (e.target.id === 'deckText') { S.draft = e.target.value; S.draftCid = curChamp()?.id; updateSummary(); }
   const rd = e.target.dataset?.refdeck; const c = curChamp();
   if (rd && c) {
-    const chk = checkDeck(parseDeck(e.target.value).deck, c.format);
+    const chk = checkDeck(parseDeck(e.target.value).deck, c.format, c.rules);
     const el = document.querySelector(`[data-check="${CSS.escape(rd)}"]`); if (el) el.innerHTML = checkHtml(chk);
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.matches('[data-rules-select]')) { const box = e.target.closest('form').querySelector('.league-only'); if (box) box.style.display = e.target.value === 'league' ? '' : 'none'; }
   if (e.target.id === 'champSelect') { S.cid = e.target.value; lsSet('mcc-cid', S.cid); S.preview = null; S.editMatch = null; S.openPlayer = null; e.target.blur(); render(true); }
 });
 document.addEventListener('toggle', e => {
@@ -1024,7 +1041,7 @@ document.addEventListener('submit', async e => {
   if (kind === 'league') await write(() => run(T('config').update({ name: String(fd.name || '').trim() || 'Magic Confrérie Championship' }).eq('id', 1)), 'Nom enregistré.');
   if (kind === 'champ') {
     const body = { name: String(fd.name || '').trim(), format: fd.format, season: String(fd.season || '').trim(), deadline: isoOrNull(fd.deadline),
-      status: fd.status || 'active', allow: { win: +fd.win || 0, draw: +fd.draw || 0, loss: +fd.loss || 0 } };
+      status: fd.status || 'active', rules: fd.rules === 'league' ? 'league' : 'official', allow: { win: +fd.win || 0, draw: +fd.draw || 0, loss: +fd.loss || 0 } };
     if (!body.name) return toast('Donnez un nom au championnat.');
     if (f.dataset.id) {
       const ok = await write(() => run(T('championships').update(body).eq('id', f.dataset.id)), 'Championnat mis à jour.');
@@ -1079,7 +1096,7 @@ document.addEventListener('submit', async e => {
   }
   if (kind === 'ref-deck') {
     const pid = f.dataset.pid; if (!entry(pid, c.id)) return;
-    const { deck, bad } = parseDeck(fd.deck);
+    const { deck, bad } = parseDeck(fd.deck); if (deckOf(pid, c.id).precon) deck.precon = deckOf(pid, c.id).precon;
     const ok = await write(async () => {
       await setEntry(pid, c.id, { deck });
       if (fd.rebase) { const g = S.grants[gk(c.id, pid)]; await setGrant(c.id, pid, { allowance: g?.allowance || 0, baseline: deck, reason: g?.reason || 'référence fixée par un arbitre', matchId: g?.matchId }); }
@@ -1107,16 +1124,17 @@ document.addEventListener('click', async e => {
   if (act === 'logout') { await sb.auth.signOut(); return; }
   if (act === 'enter-champ' && c) await write(() => setEntry(S.uid, c.id, { deck: emptyDeck() }), `Inscrit à ${c.name} !`);
   if (act === 'save-deck' && c) {
-    const { deck } = parseDeck($('#deckText').value); const mode = deckMode(S.uid, c); const chk = checkDeck(deck, c.format);
+    const { deck } = parseDeck($('#deckText').value); const mode = deckMode(S.uid, c); const chk = checkDeck(deck, c.format, c.rules);
     if (mode.mode === 'locked') return toast('Votre liste est verrouillée.');
     if (mode.mode === 'limited') {
       if (!chk.ok) return toast('La liste doit respecter le format pour être enregistrée.');
       if (diffDeck(mode.baseline, deck).count > mode.allowance) return toast('Trop de changements.');
     }
+    if (FORMATS[c.format]?.precon) deck.precon = ($('#preconName')?.value || '').trim();
     const ok = await write(() => setEntry(S.uid, c.id, { deck }), 'Deck liste enregistrée.');
-    if (ok) { S.draft = null; document.activeElement?.blur(); render(true); }
+    if (ok) { S.draft = null; S.draftPrecon = null; document.activeElement?.blur(); render(true); }
   }
-  if (act === 'reset-draft') { S.draft = null; render(true); }
+  if (act === 'reset-draft') { S.draft = null; S.draftPrecon = null; render(true); }
   if (act === 'card') { e.preventDefault(); openCard(b.dataset.name); return; }
   if (act === 'close-card') { closeCard(); return; }
   if (act === 'card-lang') { modalLangText = (modalLangText ?? LANG) === 'fr' ? 'en' : 'fr'; renderCard(b.dataset.name); return; }
