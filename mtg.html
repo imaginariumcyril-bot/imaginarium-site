@@ -208,7 +208,7 @@ const FORMATS = {
 };
 const fmtBadge = f => `<span class="fmt fmt-${esc(f)}">${esc(FORMATS[f]?.label || f)}</span>`;
 const RULES = { official: 'Règles officielles', league: 'Règles spéciales ligue' };
-const PRECON_NOTE = 'Le deck doit être un deck Commander pré-construit officiel, tel qu\'il est vendu (contrôle arbitre).';
+const PRECON_NOTE = 'Le deck doit être un deck Commander pré-construit officiel, tel qu\'il est vendu (contrôle arbitre). Interdit de changer de deck pendant le championnat : la liste est verrouillée dès sa vérification par un arbitre ou le premier match joué.';
 const formatNotes = F => F.maxGC ? `<b>Bracket 3</b> — à vérifier par l'arbitre : ${BRACKET3_NOTES.map(esc).join(' ')}` : F.precon ? `<b>Pré-construit</b> — ${esc(PRECON_NOTE)}` : '';
 const BRACKET3_NOTES = [
   'Pas de destruction massive de terrains (mass land denial).',
@@ -479,7 +479,12 @@ const deckOf = (pid, cid) => entry(pid, cid)?.deck || emptyDeck();
 const entrants = cid => Object.keys(S.players).filter(pid => entry(pid, cid)).sort((a, b) => pname(a).localeCompare(pname(b), 'fr'));
 const champMatches = cid => S.matches.filter(m => m.cid === cid);
 const beforeDeadline = c => { const d = c?.deadline ? new Date(c.deadline) : null; return !d || Date.now() < d.getTime(); };
+/* Commander pré-construit : deck verrouillé dès qu'il est vérifié ou qu'un match a été joué. */
+function preconLocked(pid, c) {
+  return !!FORMATS[c.format]?.precon && (!!S.validations[gk(c.id, pid)] || champMatches(c.id).some(m => m.status === 'played' && (m.p1 === pid || m.p2 === pid)));
+}
 function deckMode(pid, c) {
+  if (preconLocked(pid, c)) return { mode: 'locked', precon: true };
   if (c.rules !== 'league') return { mode: 'free' };
   if (beforeDeadline(c)) return { mode: 'free' };
   const g = S.grants[gk(c.id, pid)];
@@ -572,6 +577,7 @@ function cardsBanner() {
   return '';
 }
 function deadlineBanner(c) {
+  if (FORMATS[c.format]?.precon) return '';
   if (c.rules !== 'league') return `<div class="banner">${RULES.official} : vous pouvez modifier votre deck liste quand vous le souhaitez. L'arbitre la vérifie avant chaque match.</div>`;
   if (!c.deadline) return `<div class="banner">Aucune date limite d'enregistrement fixée pour ce championnat : les deck listes sont modifiables librement.</div>`;
   return beforeDeadline(c)
@@ -664,7 +670,10 @@ function viewMyDeck() {
   const mode = deckMode(S.uid, c); const isCmd = FORMATS[c.format]?.kind === 'commander';
   h += cardsBanner() + deadlineBanner(c);
   if (mode.mode === 'limited') h += `<div class="banner ok">Vous pouvez changer <b>${mode.allowance} carte${mode.allowance > 1 ? 's' : ''}</b> par rapport à votre liste de référence${mode.reason ? ' (' + esc(mode.reason) + ')' : ''}.</div>`;
-  if (mode.mode === 'locked') h += `<div class="banner warn">Votre deck liste est verrouillée. Elle pourra être modifiée quand un arbitre aura saisi le résultat de votre prochain match.</div>`;
+  if (mode.mode === 'locked') h += mode.precon
+    ? `<div class="banner warn">Deck pré-construit verrouillé : il a été vérifié par un arbitre ou vous avez déjà joué un match. Interdit de changer de deck pendant le championnat. En cas d'erreur, adressez-vous à un arbitre.</div>`
+    : `<div class="banner warn">Votre deck liste est verrouillée. Elle pourra être modifiée quand un arbitre aura saisi le résultat de votre prochain match.</div>`;
+  else if (FORMATS[c.format]?.precon) h += `<div class="banner">Pré-construit : vérifiez bien votre liste. Elle sera <b>verrouillée pour tout le championnat</b> dès qu'un arbitre l'aura vérifiée ou que vous aurez joué votre premier match.</div>`;
   if (S.draftCid !== c.id) { S.draft = null; S.draftCid = c.id; }
   const text = S.draft ?? deckToText(e.deck);
   const help = isCmd
